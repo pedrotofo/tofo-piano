@@ -106,13 +106,15 @@ function criaEspera({ alvo = "partitura", carregando = null, dica = null, aoVolt
       this.irPara(0);
       const vez = this.ouvindo = {};
       aoMudar?.(this);
+      let alvo = performance.now();   /* relógio fixo: um atraso de tela não empurra as notas seguintes */
       while (this.ouvindo === vez){
         const p = this.passos[this.i]; if (!p) break;
         limpaTeclas("dir", "esq", "ok");
         p.toca.forEach(x => { tocaNoPiano(x.m, x.mao === "dir" ? 64 : 52, this.segundos(x.dur)); teclas[x.m]?.classList.add(x.mao); });
         this.alvoCascata(p.t);
         const prox = this.passos[this.i + 1];
-        await new Promise(r => setTimeout(r, this.segundos(prox ? prox.t - p.t : .25) * 1000));
+        alvo += this.segundos(prox ? prox.t - p.t : .25) * 1000;
+        await new Promise(r => setTimeout(r, Math.max(0, alvo - performance.now())));
         if (this.ouvindo !== vez) return;
         this.i++; this.osmd.cursor.next();
       }

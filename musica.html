@@ -397,7 +397,7 @@ const pratica = {
     this.errosCompasso = 0; this.entrouDoComeco = true;
   },
   fim(){
-    escreve($("#fim-texto"), `Você chegou ao último compasso ${/^(Prelúdio|Air|Estudo)/.test(peca.nome) ? "do" : "de"} ${peca.nome}. Escolha um trecho no mapa e toque de novo.`);
+    escreve($("#fim-texto"), `Você chegou ao último compasso ${peca.de || (/^(Prelúdio|Air|Estudo)/.test(peca.nome) ? "do" : "de")} ${peca.nome}. Escolha um trecho no mapa e toque de novo.`);
     const f = $("#festa"); f.hidden = false;
   },
   async ouvir(){
@@ -406,15 +406,22 @@ const pratica = {
     this.irPara(de);
     const vez = this.ouvindo = {};
     ouvirBotao(true);
+    let alvo = performance.now();   /* relógio fixo: um atraso de tela não empurra as notas seguintes */
     while (this.ouvindo === vez){
       const p = passos[this.i];
       if (!p || p.compasso > ate) break;
       limpaTeclas("dir", "esq", "ok");
-      p.toca.forEach(x => { tocaNoPiano(x.m, x.mao === "dir" ? 64 : 50, this.segundos(x.dur)); teclas[x.m]?.classList.add(x.mao); });
+      const dir = p.toca.filter(x => x.mao === "dir").map(x => x.m).sort((a, b) => b - a);
+      const canta = dir.length === 1 || dir[0] - dir[1] >= 5 ? dir[0] : null;   /* melodia: nota sozinha ou bem acima do acorde */
+      p.toca.forEach(x => {   /* a melodia canta; o acorde e o baixo ficam por baixo */
+        const vel = x.mao === "esq" ? 48 : x.m === canta ? 68 : 50;
+        tocaNoPiano(x.m, vel + Math.round(Math.random() * 6 - 3), this.segundos(x.dur)); teclas[x.m]?.classList.add(x.mao);
+      });
       $("#n-compasso").textContent = p.compasso; marcaCelula(p.compasso); cascata.alvo(p.t);
       const prox = passos[this.i + 1];
       const dt = prox ? prox.t - p.t : .125;
-      await new Promise(r => setTimeout(r, this.segundos(dt) * 1000));
+      alvo += this.segundos(dt) * 1000;
+      await new Promise(r => setTimeout(r, Math.max(0, alvo - performance.now())));
       if (this.ouvindo !== vez) return;
       this.i++; osmd.cursor.next();
     }
