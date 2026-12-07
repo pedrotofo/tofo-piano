@@ -132,7 +132,7 @@ const E = criaEspera({
     if (nivelAntes < 1 && tecnica.progressoNivel(ex.nivel) >= 1){
       const prox = NIVEIS_TECNICA[ex.nivel + 1];
       escreve($("#festa-t"), `Nível ${ex.nivel + 1} completo`);
-      escreve($("#festa-p"), prox ? `Todos os exercícios de ${NIVEIS_TECNICA[ex.nivel].nome.toLowerCase()} ficaram plenos. O próximo é o ${nomeNivel(ex.nivel + 1)}.` : "O curso de técnica está completo.");
+      escreve($("#festa-p"), prox ? `Todos os exercícios de ${NIVEIS_TECNICA[ex.nivel].nome.replace(/^./, c => c.toLowerCase())} ficaram plenos. O próximo é o ${nomeNivel(ex.nivel + 1)}.` : "O curso de técnica está completo.");
       $("#festa").hidden = false;
     }
     mostraProgresso(); montaCaminho();
@@ -163,7 +163,7 @@ function montaCaminho(){
   const ua = document.createElement("ul"); ua.className = "exs";
   AQUECIMENTO.exercicios.forEach(e => {
     const b = document.createElement("button");
-    b.innerHTML = `<span>${e.nome}</span>${pontos(e.id)}`;
+    b.innerHTML = `<span>${amarra(e.nome)}</span>${pontos(e.id)}`;
     b.setAttribute("aria-current", ex && e.id === ex.id);
     b.onclick = () => abreExercicio(e);
     const item = document.createElement("li"); item.append(b); ua.append(item);
@@ -177,12 +177,12 @@ function montaCaminho(){
     const li = document.createElement("li");
     const aberto = !!n.exercicios;   /* sem cadeado: todo nível que já tem exercícios fica aberto */
     li.className = i === atual ? "atual" : aberto ? "" : "fechado";
-    li.innerHTML = `<h3>${nomeNivel(i)}</h3>`;
+    li.innerHTML = `<h3>${amarra(nomeNivel(i))}</h3>`;
     if (aberto){
       const ul = document.createElement("ul"); ul.className = "exs";
       n.exercicios.forEach(e => {
         const b = document.createElement("button");
-        b.innerHTML = `<span>${e.nome}</span>${pontos(e.id)}`;
+        b.innerHTML = `<span>${amarra(e.nome)}</span>${pontos(e.id)}`;
         b.setAttribute("aria-current", ex && e.id === ex.id);
         b.onclick = () => abreExercicio({ ...e, nivel: i });
         const item = document.createElement("li"); item.append(b); ul.append(item);
@@ -206,8 +206,8 @@ async function abreExercicio(e){
   ex = e;
   history.replaceState(null, "", "?ex=" + e.id);
   const n = e.nivel < 0 ? AQUECIMENTO : NIVEIS_TECNICA[e.nivel];
-  $("#ex-titulo").firstChild.textContent = e.nome;
-  escreve($("#ex-sub"), `${e.nivel < 0 ? "Aquecimento, opcional" : nomeNivel(e.nivel)}. ${e.maos === "duas" ? "Mãos juntas, em oitavas." : "Uma mão de cada vez."}`);
+  $("#ex-titulo").firstChild.textContent = amarra(e.nome);
+  escreve($("#ex-sub"), `${e.nivel < 0 ? "Aquecimento, opcional" : nomeNivel(e.nivel)}. ${textoMaos(e)}`);
   /* num exercício de uma mão só, a outra mão não aparece como opção */
   document.querySelectorAll("#maos button").forEach(b => b.hidden = e.maos !== "duas" && b.dataset.mao !== e.maos);
   E.mao = e.maos;
