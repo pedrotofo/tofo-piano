@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitura · Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1/build/opensheetmusicdisplay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@15/build/Tone.js"></script>
+<link rel="stylesheet" href="comum/base.css">
+<style>
+.leitura{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;flex:1;padding-top:10px}
+.cartao{min-height:300px}
+@media (min-width:901px) and (min-height:560px){
+  body{height:100vh;overflow:hidden}
+  .cabeca{padding:10px 0 0}
+  .leitura{min-height:0}
+  aside.painel{overflow:auto;min-height:0}
+  #cascata{height:clamp(40px, 7vh, 90px)}
+  .teclado{height:clamp(84px, 12vh, 120px)}
+  .tecla.b{height:100%}.tecla.p{height:62%}
+  .teclado-wrap{padding-top:8px;padding-bottom:10px}
+}
+@media (max-width:900px){ .leitura{grid-template-columns:1fr} }
+</style>
+</head>
+<body class="luz fraca">
+<header class="cab">
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <nav class="nav" aria-label="Telas"><a href="repertorio.html">Músicas</a><a href="tecnica.html">Técnica</a><a href="leitura.html" aria-current="page">Leitura</a><a href="aula.html">Aula do dia</a></nav>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+<main>
+  <div class="cabeca foca">
+    <h1>Ler notas <em>na pauta.</em></h1>
+    <p id="sub">Uma nota de cada vez, nas duas claves.</p>
+  </div>
+  <div class="leitura foca" style="--i:3">
+    <div class="cartao">
+      <div id="nota-unica"></div>
+      <p class="resposta" id="resposta">Toque esta nota no piano.</p>
+    </div>
+    <aside class="painel">
+      <p class="dica" id="dica-leitura">Uma nota de cada vez. Acerte dez seguidas, sem pressa, e o próximo nível se abre.</p>
+      <div class="numeros">
+        <div class="num"><b id="l-seguidos">0</b><span>seguidas de 10</span></div>
+        <div class="num"><b id="l-tempo">–</b><span>segundos por nota</span></div>
+      </div>
+      <ol class="niveis" id="niveis"></ol>
+    </aside>
+  </div>
+</main>
+<div class="teclado-wrap"><div class="pista"><canvas id="cascata" aria-hidden="true"></canvas><div class="teclado" id="teclado"></div></div></div>
+<script src="comum/piano.js"></script>
+<script src="comum/leitura.js"></script>
+<script>
+"use strict";
+const montaOriginal = leitura.montaNiveis.bind(leitura);
+leitura.montaNiveis = () => { montaOriginal(); escreve($("#sub"), `Nível ${leitura.dados.liberado + 1} de ${NIVEIS_LEITURA.length} aberto. Uma nota de cada vez, nas duas claves.`); };
+piano.aoNota = m => leitura.nota(m);
+iniciaPiano();
+leitura.abre();
+</script>
+</body>
+</html>

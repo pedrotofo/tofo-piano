@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="comum/base.css">
+<style>
+/* página inicial: quatro portas em linha, o mesmo peso para todas. Você escolhe.
+   Fundo quase preto com as divisões de um teclado em linhas finas e o luar azul entrando pela esquerda. */
+body{min-height:100vh;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 110% at -10% 55%, rgba(38,110,190,.62), rgba(38,110,190,.16) 50%, transparent 78%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px calc(100% / 14))}
+main{flex:1;justify-content:center;align-items:center;padding-bottom:10vh;gap:56px}
+.topo{text-align:center}
+.topo h1{font-size:var(--t5);line-height:1.05;margin:0}
+.topo p{margin:14px 0 0;font-size:var(--t2);color:var(--texto2)}
+.portas{list-style:none;margin:0;padding:0;width:100%;max-width:960px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.portas a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 8px 12px;text-decoration:none;color:var(--texto);border-radius:4px}
+.portas .caixa{width:88px;height:88px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:3px;background:rgba(5,6,8,.6);
+  transition:border-color var(--colcheia), background-color var(--colcheia), transform var(--meio) var(--sai)}
+.portas .ic{width:36px;height:36px;color:var(--texto);transition:color var(--colcheia)}
+.portas a:hover .caixa,.portas a:focus-visible .caixa{border-color:var(--gelo);background:rgba(134,172,214,.08);transform:translateY(-3px)}
+.portas a:hover .ic,.portas a:focus-visible .ic{color:var(--gelo)}
+.portas h2{font-weight:700;font-size:var(--t3);line-height:1.2;letter-spacing:-.02em}
+.portas p{margin:-6px 0 0;font-size:var(--t1);color:var(--texto2);max-width:22ch}
+.topo,.portas li{animation:surge var(--meio) var(--sai) both;animation-delay:calc(var(--i,0) * var(--arpejo) + 80ms)}
+
+@media (max-width:760px){
+  body::before{background:
+    radial-gradient(ellipse 100% 70% at -25% 40%, rgba(38,110,190,.55), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px calc(100% / 7))}
+  main{justify-content:flex-start;padding-top:32px;padding-bottom:32px;gap:36px}
+  .topo h1{font-size:var(--t4)}
+  .portas{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+  .portas .caixa{width:72px;height:72px}
+  .portas .ic{width:30px;height:30px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+
+<main>
+  <div class="topo">
+    <h1>O que vamos <em>estudar?</em></h1>
+    <p>Escolha por onde começar.</p>
+  </div>
+  <ul class="portas">
+    <li style="--i:1"><a href="repertorio.html"><span class="caixa"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#partitura"/></svg></span><h2>Músicas</h2><p>Aprender peças compasso por compasso.</p></a></li>
+    <li style="--i:2"><a href="tecnica.html"><span class="caixa"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#mao"/></svg></span><h2>Técnica</h2><p>Cinco dedos, escalas, acordes e arpejos.</p></a></li>
+    <li style="--i:3"><a href="leitura.html"><span class="caixa"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#leitura"/></svg></span><h2>Leitura</h2><p>Ler notas na pauta, nas duas claves.</p></a></li>
+    <li style="--i:4"><a href="aula.html"><span class="caixa"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#metronomo"/></svg></span><h2>Aula do dia</h2><p>Quinze minutos com um pouco de cada.</p></a></li>
+  </ul>
+</main>
+
+<script src="comum/piano.js"></script>
+<script>iniciaPiano({ teclado: false });</script>
+</body>
+</html>

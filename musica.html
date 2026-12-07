@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clair de lune · Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1/build/opensheetmusicdisplay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@15/build/Tone.js"></script>
+<link rel="stylesheet" href="comum/base.css">
+<style>
+/* só desta tela: partitura de Clair de lune com o mapa de compassos */
+.abas{display:none}
+.palco{display:grid;grid-template-columns:1fr 250px;gap:18px;min-height:0;flex:1}
+.papel{min-height:300px;max-height:calc(100vh - 480px)}
+#partitura{padding:4px 8px 20px;color:var(--tinta)}
+.mapa h2{font-weight:700;font-size:var(--t2);letter-spacing:-.02em;margin:0 0 10px;color:var(--texto)}
+.celulas{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.celulas button{aspect-ratio:1;border-radius:2px;border:1px solid rgba(255,255,255,.14);background:transparent;padding:0;cursor:pointer;position:relative;transition:transform .15s ease, background-color .4s}
+.celulas button:hover{transform:scale(1.12)}
+.celulas button[data-n="1"]{background:rgba(134,172,214,.25)}
+.celulas button[data-n="2"]{background:rgba(134,172,214,.55)}
+.celulas button[data-n="3"]{background:var(--gelo);border-color:var(--gelo);box-shadow:0 0 8px rgba(134,172,214,.5)}
+.celulas button[data-meio="1"]{border-color:rgba(134,172,214,.7)}
+.celulas button.aqui{outline:2px solid #3a86d0;outline-offset:1px}
+.celulas button.trecho{border-color:var(--texto2)}
+.celulas button.dificil::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--rosa)}
+ .harmonia h2{font-weight:700;font-size:var(--t2);letter-spacing:-.02em;margin:0 0 10px;color:var(--texto)}
+.harmonia{margin-bottom:18px}
+.harmonia .agora{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--linha);border-left:2px solid #3a86d0;border-radius:3px;background:var(--sup)}
+.h-num{font-size:var(--t1);color:var(--texto3)}
+.harmonia .agora b{font-size:var(--t2);font-weight:700;color:var(--texto);line-height:1.3}
+.h-funcao{font-size:var(--t1);color:var(--gelo)}
+.h-conferir{align-self:flex-start;margin-top:4px;font-size:var(--t1);color:var(--latao);border:1px solid rgba(217,181,106,.45);border-radius:3px;padding:1px 6px}
+.h-lista{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto;display:flex;flex-direction:column}
+.h-lista li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:5px 4px;border-top:1px solid var(--linha);font-size:var(--t1);color:var(--texto2);cursor:pointer}
+.h-lista li:hover{color:var(--texto)}
+.h-lista li.aqui{color:var(--texto);background:rgba(58,134,208,.14)}
+.h-lista li span:first-child{color:var(--texto3)}
+.h-lista li i{font-style:normal;color:var(--latao)}
+.harmonia > p{font-size:var(--t1);color:var(--texto3);margin:8px 0 0}
+.mapa p{font-size:var(--t1);color:var(--texto2);margin:10px 0 0}
+@keyframes floresce{0%{transform:scale(1);box-shadow:0 0 0 rgba(134,172,214,0)}35%{transform:scale(1.5);box-shadow:0 0 22px 6px rgba(134,172,214,.8)}100%{transform:scale(1);box-shadow:0 0 8px rgba(134,172,214,.5)}}
+.celulas button.floresce{animation:floresce 1.1s ease-out}
+.faixa-aula{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:rgba(58,134,208,.12);border:1px solid rgba(134,172,214,.4);border-radius:3px;padding:8px 8px 8px 14px;margin-top:10px;font-size:var(--t1)}
+.faixa-aula b{font-weight:500;color:var(--gelo)}
+.cabeca p b{font-weight:500;color:var(--texto)}
+#ouvir .ic{width:18px;height:18px}
+.cabeca h1.uma-linha{white-space:nowrap}
+.cabeca h1.uma-linha em{display:inline}
+@media (min-width:901px) and (min-height:560px){
+  body{height:100vh;overflow:hidden}
+  .cabeca{padding:8px 0 0}
+  .cabeca h1{font-size:28px}
+  #vista-musica{display:flex;flex-direction:column;flex:1;min-height:0}
+  .controles{padding:8px 0 2px}
+  .palco{flex:1;min-height:0}
+  .papel{max-height:none;min-height:0;height:100%}
+  aside.painel{overflow:auto;min-height:0}
+  #cascata{height:clamp(56px, 11vh, 120px)}
+  .teclado{height:clamp(84px, 12vh, 120px)}
+  .tecla.b{height:100%}.tecla.p{height:62%}
+  .teclado-wrap{padding-top:8px;padding-bottom:10px}
+  footer{padding-bottom:8px}
+}
+@media (max-width:900px){
+  .palco{grid-template-columns:1fr}
+  .papel{max-height:60vh}
+}
+</style>
+</head>
+<body class="luz fraca">
+<header class="cab">
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <nav class="nav" aria-label="Telas"><a href="repertorio.html" aria-current="page">Músicas</a><a href="tecnica.html">Técnica</a><a href="leitura.html">Leitura</a><a href="aula.html">Aula do dia</a></nav>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+
+<main>
+  <div class="cabeca foca">
+    <h1 class="uma-linha">Clair <em>de lune.</em></h1>
+    <p>Claude Debussy, Suite bergamasque. <b id="pct">0%</b> dos compassos tocados sem erro.</p>
+  </div>
+  <section class="vista foca" id="vista-musica" style="--i:3">
+    <div class="faixa-aula" id="faixa-aula" hidden><span id="faixa-texto">Aula de hoje: toque o trecho três vezes.</span><a class="botao" href="aula.html">Voltar à aula</a></div>
+    <div class="controles">
+      <div class="grupo">Mãos
+        <div class="seg" id="maos">
+          <button data-mao="duas" aria-pressed="true">Duas</button>
+          <button data-mao="direita" aria-pressed="false">Direita</button>
+          <button data-mao="esquerda" aria-pressed="false">Esquerda</button>
+        </div>
+      </div>
+      <div class="grupo">Compassos
+        <input type="number" id="de" min="1" max="72" value="1" aria-label="Primeiro compasso">
+        <span>a</span>
+        <input type="number" id="ate" min="1" max="72" value="72" aria-label="Último compasso">
+        <label class="chk"><input type="checkbox" id="repetir" checked> repetir</label>
+        <button class="bic" id="recomecar" title="Voltar ao começo do trecho" aria-label="Voltar ao começo do trecho"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#voltar"/></svg></button>
+      </div>
+      <label class="chk grupo"><input type="checkbox" id="acomp"> O piano toca a outra mão</label>
+      <label class="chk grupo"><input type="checkbox" id="nomes"> Nome das notas</label>
+      <div class="grupo">
+        <button class="botao principal" id="ouvir" title="Barra de espaço"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg><span>Ouvir o trecho</span></button>
+        <input type="range" id="andamento" min="40" max="100" value="70" aria-label="Andamento">
+        <span id="andamento-v">70%</span>
+        <button class="bic" id="metronomo" aria-pressed="false" title="Ligar o metrônomo" aria-label="Ligar o metrônomo"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#metronomo"/></svg></button>
+      </div>
+      <div class="grupo"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#som"/></svg>
+        <select id="som" aria-label="De onde sai o som"></select>
+      </div>
+    </div>
+
+    <div class="palco">
+      <div class="papel" id="papel">
+        <div class="carregando" id="carregando">Abrindo a partitura</div>
+        <div id="partitura"></div>
+      </div>
+      <aside class="painel">
+        <p class="dica" id="dica">Toque as notas marcadas no teclado. A partitura espera você acertar para seguir.</p>
+        <div class="numeros">
+          <div class="num"><b id="n-compasso">1</b><span>compasso de 72</span></div>
+          <div class="num"><b id="n-seguidos">0</b><span>acertos seguidos</span></div>
+          <div class="num"><b id="n-minutos">0</b><span>minutos hoje</span></div>
+          <div class="num"><b id="n-dias">0</b><span>dias seguidos</span></div>
+        </div>
+        <div class="harmonia" id="harmonia" hidden>
+          <h2>Harmonia</h2>
+          <div class="agora">
+            <span class="h-num" id="h-num">Compasso 1</span>
+            <b id="h-acorde"></b>
+            <span class="h-funcao" id="h-funcao"></span>
+            <span class="h-conferir" id="h-conferir" hidden>a conferir</span>
+          </div>
+          <ol class="h-lista" id="h-lista" aria-label="Harmonia do trecho"></ol>
+          <p>Os acordes em Ré♭ maior, contados em graus. "A conferir" marca o que pode ser lido de outro jeito.</p>
+        </div>
+        <div class="mapa">
+          <h2>Seus compassos</h2>
+          <div class="celulas" id="celulas"></div>
+          <p>Cada compasso tocado sem errar, com as duas mãos, fica mais claro. Três vezes e ele está pleno. O ponto vermelho marca onde você mais erra.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div class="teclado-wrap"><div class="pista"><canvas id="cascata" aria-hidden="true"></canvas><div class="teclado" id="teclado"></div></div></div>
+<footer>
+  <span id="rodape">Partitura de domínio público (Mutopia Project, edição Fromont de 1905). Quer outra peça? <label for="arquivo">Abra um arquivo MusicXML</label>.</span>
+  <input type="file" id="arquivo" accept=".xml,.musicxml,.mxl" hidden>
+</footer>
+
+<script src="comum/piano.js"></script>
+<script src="comum/harmonia-clair.js"></script>
+<script>
+"use strict";
+const vistaAtual = "musica";
+/* ---------- progresso da peça e botão de ouvir ---------- */
+function desenhaLua(f){
+  $("#pct").textContent = Math.round(Math.max(0, Math.min(1, f)) * 100) + "%";
+}
+function ouvirBotao(tocando){
+  const b = $("#ouvir");
+  b.querySelector("use").setAttribute("href", "comum/icones.svg#" + (tocando ? "parar" : "tocar"));
+  b.querySelector("span").textContent = tocando ? "Parar" : "Ouvir o trecho";
+}
+
+/* ---------- a música ---------- */
+let osmd, passos = [], totalCompassos = 72, chavePeca = "clair";
+const HT = 12;   // note.halfTone + HT = número MIDI
+
+function notasDoCursor(){
+  const out = { dir: [], esq: [], toca: [] };
+  for (const n of osmd.cursor.NotesUnderCursor()){
+    if (n.isRest()) continue;
+    const continua = n.NoteTie && n.NoteTie.StartNote !== n;
+    const m = n.halfTone + HT, pauta = n.ParentStaffEntry.ParentStaff.idInMusicSheet;
+    let dur = n.Length.RealValue;
+    if (n.NoteTie && !continua && n.NoteTie.Notes) dur = n.NoteTie.Notes.reduce((s, x) => s + x.Length.RealValue, 0);
+    if (continua) continue;
+    (pauta === 0 ? out.dir : out.esq).push(m);
+    out.toca.push({ m, dur, mao: pauta === 0 ? "dir" : "esq" });
+  }
+  return out;
+}
+async function abrePartitura(conteudo, chave){
+  $("#carregando").hidden = false;
+  if (!osmd){
+    osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay("partitura", {
+      autoResize: true, backend: "svg", drawTitle: false, drawComposer: false, drawSubtitle: false,
+      drawPartNames: false, drawMetronomeMarks: false, followCursor: true,
+      cursorsOptions: [{ type: 0, color: "#86acd6", alpha: .32, follow: true }]
+    });
+  }
+  await osmd.load(conteudo);
+  osmd.zoom = zoomPartitura();
+  if (!osmd._comNomes){
+    const original = osmd.render.bind(osmd);
+    osmd.render = (...a) => { const r = original(...a); desenhaNomes(); return r; };
+    osmd._comNomes = true;
+  }
+  osmd.render();
+  osmd.cursor.show(); osmd.cursor.reset();
+  passos = [];
+  while (!osmd.cursor.Iterator.EndReached){
+    const it = osmd.cursor.Iterator;
+    passos.push({ compasso: it.CurrentMeasureIndex + 1, t: it.currentTimeStamp.RealValue, ...notasDoCursor() });
+    osmd.cursor.next();
+  }
+  totalCompassos = passos.length ? passos[passos.length - 1].compasso : 0;
+  chavePeca = chave;
+  $("#de").max = $("#ate").max = totalCompassos;
+  /* trecho padrão: a peça inteira; a aula do dia manda o trecho dela pelo endereço */
+  if (chave !== "clair" || !new URLSearchParams(location.search).has("ate")){ $("#de").value = 1; $("#ate").value = totalCompassos; }
+  $("#carregando").hidden = true;
+  pratica.inicia();
+  listaHarmonia();
+}
+
+/* nome das notas escrito na partitura, com a grafia da própria partitura (Lá♭, não Sol♯) */
+const LETRA = { 0: "Dó", 2: "Ré", 4: "Mi", 5: "Fá", 7: "Sol", 9: "Lá", 11: "Si" };
+const ACID = { "-2": "𝄫", "-1": "♭", "0": "", "1": "♯", "2": "𝄪" };
+/* com os nomes ligados a partitura fica maior, para os nomes caberem */
+const zoomPartitura = () => {
+  const nomes = $("#nomes")?.checked, celular = innerWidth < 900;
+  return celular ? (nomes ? .95 : .7) : (nomes ? 1.15 : .85);
+};
+function desenhaNomes(){
+  const svg = document.querySelector("#partitura svg"); if (!svg) return;
+  svg.querySelectorAll(".nome-nota").forEach(t => t.remove());
+  if (!$("#nomes")?.checked || !osmd.GraphicSheet) return;
+  const ns = "http://www.w3.org/2000/svg", inv = svg.getScreenCTM().inverse();
+  const paraSvg = (x, y) => { const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; return pt.matrixTransform(inv); };
+  const tam = (9.5 * osmd.zoom).toFixed(1);
+  for (const coluna of osmd.GraphicSheet.MeasureList) for (const gm of coluna){
+    if (!gm) continue;
+    const cls = "nome-nota " + (gm.ParentStaff.idInMusicSheet === 0 ? "nn-dir" : "nn-esq");
+    for (const se of gm.staffEntries) for (const gve of se.graphicalVoiceEntries){
+      const notas = gve.notes.map(g => g.sourceNote).filter(n => n && !n.isRest() && n.Pitch);
+      if (!notas.length) continue;
+      const g = gve.notes[0].getSVGGElement?.() || gve.vfStaveNote?.attrs?.el;
+      if (!g) continue;
+      /* cabeças de nota de baixo para cima, notas do grave para o agudo */
+      const cabecas = [...g.querySelectorAll(".vf-notehead")].map(h => h.getBoundingClientRect())
+        .filter(r => r.width).sort((a, b) => b.top - a.top);
+      const ordem = [...notas].sort((a, b) => a.halfTone - b.halfTone);
+      ordem.forEach((n, i) => {
+        const r = cabecas[i]; if (!r) return;
+        if (n.NoteTie && n.NoteTie.StartNote !== n) return;
+        const p = paraSvg(r.right + 2, r.top + r.height / 2);
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("class", cls); t.setAttribute("x", p.x); t.setAttribute("y", p.y);
+        t.setAttribute("font-size", tam); t.setAttribute("dominant-baseline", "central");
+        t.textContent = LETRA[n.Pitch.FundamentalNote] + (ACID[n.Pitch.AccidentalHalfTones] ?? "");
+        svg.append(t);
+      });
+    }
+  }
+}
+
+/* ---------- luar caindo: as próximas notas descem até as teclas ---------- */
+const cascata = {
+  mostrado: 0, alvoT: 0, anim: 0, porInteira: 120,
+  alvo(t, rapido){
+    this.alvoT = t;
+    if (rapido || matchMedia("(prefers-reduced-motion: reduce)").matches){ this.mostrado = t; this.desenha(); return; }
+    cancelAnimationFrame(this.anim);
+    const de = this.mostrado, t0 = performance.now(), dur = 180;
+    const passo = agora => {
+      const k = Math.min(1, (agora - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      this.mostrado = de + (t - de) * e; this.desenha();
+      if (k < 1) this.anim = requestAnimationFrame(passo);
+    };
+    this.anim = requestAnimationFrame(passo);
+  },
+  desenha(){
+    const cv = $("#cascata"), dpr = devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr || cv.height !== H * dpr){ cv.width = W * dpr; cv.height = H * dpr; }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const tec = $("#teclado"), base = tec.getBoundingClientRect().left;
+    /* guias das oitavas */
+    c.fillStyle = "rgba(255,255,255,.05)";
+    for (let m = 24; m <= 108; m += 12){ const k = teclas[m]; if (k) c.fillRect(k.getBoundingClientRect().left - base, 0, 1, H); }
+    if (vistaAtual !== "musica" || !passos.length) return;
+    const S = this.porInteira, agoraT = this.mostrado, mao = pratica.mao;
+    for (let i = Math.max(0, pratica.i - 6); i < passos.length; i++){
+      const p = passos[i], fundo = H - (p.t - agoraT) * S;
+      if (fundo < -4) break;
+      for (const x of p.toca){
+        const k = teclas[x.m]; if (!k) continue;
+        const r = k.getBoundingClientRect(), preta = k.classList.contains("p");
+        const larg = preta ? r.width - 2 : r.width - 5, esq = r.left - base + (r.width - larg) / 2;
+        const alt = Math.max(5, x.dur * S - 3), topo = fundo - alt;
+        if (topo > H) continue;
+        const minha = mao === "duas" || (mao === "direita") === (x.mao === "dir");
+        const atual = i === pratica.i, feita = atual && pratica.acertadas.has(x.m);
+        const cor = x.mao === "dir" ? [217,181,106] : [134,172,214];
+        const a = !minha ? .22 : atual ? 1 : .78;
+        const g = c.createLinearGradient(0, topo, 0, fundo);
+        g.addColorStop(0, `rgba(${cor},${a * .35})`); g.addColorStop(1, `rgba(${cor},${a})`);
+        c.fillStyle = feita ? "rgba(134,201,166,.9)" : g;
+        c.shadowColor = `rgba(${cor},${atual && minha ? .9 : 0})`; c.shadowBlur = atual && minha ? 14 : 0;
+        c.beginPath(); c.roundRect(esq, topo, larg, alt, 3); c.fill();
+      }
+    }
+    c.shadowBlur = 0;
+  }
+};
+addEventListener("resize", () => cascata.desenha());
+
+const pratica = {
+  i: 0, acertadas: new Set(), mao: "duas", seguidos: 0,
+  errosCompasso: 0, entrouDoComeco: true, tocando: [], ouvindo: null,
+  stats: {},
+  inicia(){
+    this.stats = guarda.ler("stats-" + chavePeca, {});
+    montaCelulas(); this.irPara(+$("#de").value || 1);
+  },
+  trecho(){
+    let de = Math.max(1, Math.min(totalCompassos, +$("#de").value || 1));
+    let ate = Math.max(de, Math.min(totalCompassos, +$("#ate").value || de));
+    return [de, ate];
+  },
+  irPara(compasso){
+    this.paraOuvir();
+    const alvo = passos.findIndex(p => p.compasso >= compasso);
+    this.i = Math.max(0, alvo);
+    osmd.cursor.reset();
+    for (let k = 0; k < this.i; k++) osmd.cursor.next();
+    this.entrouDoComeco = true; this.errosCompasso = 0;
+    this.soltaAcomp(); this.prepara();
+  },
+  pedidas(){
+    const p = passos[this.i]; if (!p) return [];
+    return this.mao === "duas" ? [...p.dir, ...p.esq] : this.mao === "direita" ? p.dir : p.esq;
+  },
+  prepara(){
+    const p = passos[this.i];
+    limpaTeclas("dir", "esq", "ok", "erro");
+    this.acertadas = new Set();
+    if (!p) return;
+    cascata.alvo(p.t);
+    $("#n-compasso").textContent = p.compasso;
+    marcaCelula(p.compasso);
+    const mostra = (lista, cls) => lista.forEach(m => teclas[m]?.classList.add(cls));
+    if (this.mao !== "esquerda") mostra(p.dir, "dir");
+    if (this.mao !== "direita") mostra(p.esq, "esq");
+    const ped = this.pedidas();
+    if (ped.length) mostraTecla(ped[0]);
+    if ($("#acomp").checked && this.mao !== "duas"){
+      const outra = this.mao === "direita" ? "esq" : "dir";
+      p.toca.filter(x => x.mao === outra).forEach(x => tocaNoPiano(x.m, 52, this.segundos(x.dur)));
+    }
+    if (!ped.length){
+      clearTimeout(this.pula);
+      this.pula = setTimeout(() => this.avanca(), p.toca.length ? 450 : 60);
+    }
+  },
+  segundos(durInteira){ return durInteira * 4 * 60 / this.bpm(); },
+  bpm(){ return 66 * (+$("#andamento").value / 100); },   // semínima; Andante très expressif
+  soltaAcomp(){},
+  nota(m){
+    if (this.ouvindo) return;
+    const ped = this.pedidas();
+    if (ped.includes(m)){
+      this.acertadas.add(m);
+      teclas[m]?.classList.add("ok"); cascata.desenha();
+      this.seguidos++; $("#n-seguidos").textContent = this.seguidos;
+      if (ped.every(x => this.acertadas.has(x))) setTimeout(() => this.avanca(), 40);
+    } else {
+      this.seguidos = 0; $("#n-seguidos").textContent = 0;
+      this.errosCompasso++;
+      const k = teclas[m]; k?.classList.add("erro");
+      setTimeout(() => k?.classList.remove("erro"), 380);
+      const certa = ped.filter(x => !this.acertadas.has(x));
+      if (certa.length) escreve($("#dica"), `Essa foi ${nomeNota(m)}. A próxima nota é ${certa.map(nomeNota).join(" e ")}.`);
+    }
+  },
+  avanca(){
+    const antes = passos[this.i]; if (!antes) return;
+    const [de, ate] = this.trecho();
+    this.i++; osmd.cursor.next();
+    const agora = passos[this.i];
+    if (!agora || agora.compasso !== antes.compasso) this.fechaCompasso(antes.compasso);
+    if (!agora || agora.compasso > ate){
+      if (!agora && !$("#repetir").checked) return this.fim();
+      if ($("#repetir").checked || !agora){
+        escreve($("#dica"), `Trecho completo. De novo, do compasso ${de}.`);
+        voltaDaAula();
+        return this.irPara(de);
+      }
+    }
+    if (agora && agora.compasso !== antes.compasso)
+      escreve($("#dica"), "Toque as notas marcadas no teclado. A partitura espera você acertar para seguir.");
+    this.prepara();
+  },
+  fechaCompasso(c){
+    if (this.entrouDoComeco){
+      const s = this.stats[c] ??= { duas: 0, direita: 0, esquerda: 0, erros: 0 };
+      const antes = nivel(s)[0];
+      if (this.errosCompasso === 0) s[this.mao]++;
+      s.erros += this.errosCompasso;
+      guarda.pôr("stats-" + chavePeca, this.stats);
+      pintaCelulas();
+      if (antes < 3 && nivel(s)[0] === 3){
+        const cel = $("#celulas").children[c - 1];
+        cel.classList.remove("floresce"); void cel.offsetWidth; cel.classList.add("floresce");
+        escreve($("#dica"), `O compasso ${c} está pleno. Três vezes sem errar, com as duas mãos.`);
+      }
+    }
+    this.errosCompasso = 0; this.entrouDoComeco = true;
+  },
+  fim(){
+    const f = $("#festa"); f.hidden = false;
+  },
+  async ouvir(){
+    if (this.ouvindo){ this.paraOuvir(); return; }
+    const [de, ate] = this.trecho();
+    this.irPara(de);
+    const vez = this.ouvindo = {};
+    ouvirBotao(true);
+    while (this.ouvindo === vez){
+      const p = passos[this.i];
+      if (!p || p.compasso > ate) break;
+      limpaTeclas("dir", "esq", "ok");
+      p.toca.forEach(x => { tocaNoPiano(x.m, x.mao === "dir" ? 64 : 50, this.segundos(x.dur)); teclas[x.m]?.classList.add(x.mao); });
+      $("#n-compasso").textContent = p.compasso; marcaCelula(p.compasso); cascata.alvo(p.t);
+      const prox = passos[this.i + 1];
+      const dt = prox ? prox.t - p.t : .125;
+      await new Promise(r => setTimeout(r, this.segundos(dt) * 1000));
+      if (this.ouvindo !== vez) return;
+      this.i++; osmd.cursor.next();
+    }
+    if (this.ouvindo === vez){ this.ouvindo = null; ouvirBotao(false); this.irPara(de); }
+  },
+  paraOuvir(){
+    if (!this.ouvindo) return;
+    this.ouvindo = null; calaPiano(); ouvirBotao(false);
+  }
+};
+
+/* mapa de compassos */
+function nivel(s){
+  if (!s) return [0, 0];
+  const n = Math.min(3, s.duas);
+  return [n, n === 0 && s.direita > 0 && s.esquerda > 0 ? 1 : 0];
+}
+function montaCelulas(){
+  const el = $("#celulas"); el.innerHTML = "";
+  el.style.gridTemplateColumns = `repeat(${totalCompassos > 72 ? 12 : 9},1fr)`;
+  for (let c = 1; c <= totalCompassos; c++){
+    const b = document.createElement("button");
+    b.title = `Compasso ${c}`; b.setAttribute("aria-label", `Ir para o compasso ${c}`);
+    b.onclick = () => {
+      const [de, ate] = pratica.trecho(), largura = ate - de;
+      $("#de").value = c; $("#ate").value = Math.min(totalCompassos, c + largura);
+      pratica.irPara(c); pintaCelulas();
+    };
+    el.append(b);
+  }
+  pintaCelulas();
+}
+function pintaCelulas(){
+  const [de, ate] = pratica.trecho(); let soma = 0;
+  /* os três compassos com mais erros (e ainda não plenos) ganham um ponto rosa */
+  const dificeis = Object.entries(pratica.stats).filter(([, s]) => s.erros > 0 && s.duas < 3)
+    .sort((a, b) => b[1].erros - a[1].erros).slice(0, 3).map(([c]) => +c);
+  [...$("#celulas").children].forEach((b, i) => {
+    b.classList.toggle("dificil", dificeis.includes(i + 1));
+    const [n, meio] = nivel(pratica.stats[i + 1]); soma += n;
+    b.dataset.n = n; b.dataset.meio = meio;
+    b.classList.toggle("trecho", i + 1 >= de && i + 1 <= ate);
+  });
+  desenhaLua(totalCompassos ? soma / (totalCompassos * 3) : 0);
+}
+function marcaCelula(c){
+  [...$("#celulas").children].forEach((b, i) => b.classList.toggle("aqui", i + 1 === c));
+  mostraHarmonia(c);
+}
+/* painel de harmonia: só para Clair de lune, que tem a análise compasso a compasso */
+function listaHarmonia(){
+  const tem = chavePeca === "clair";
+  $("#harmonia").hidden = !tem; if (!tem) return;
+  const [de, ate] = pratica.trecho();
+  $("#h-lista").innerHTML = "";
+  for (let c = de; c <= ate; c++){
+    const h = HARMONIA_CLAIR[c]; if (!h) continue;
+    const li = document.createElement("li"); li.dataset.c = c;
+    li.innerHTML = `<span>${c}</span><span></span>`;
+    li.lastChild.textContent = amarra(`${h.a}. ${h.f}.`);
+    if (h.conferir){ const i = document.createElement("i"); i.textContent = " a conferir"; li.lastChild.append(i); }
+    li.onclick = () => pratica.irPara(c);
+    $("#h-lista").append(li);
+  }
+  mostraHarmonia(+$("#n-compasso").textContent || de);
+}
+function mostraHarmonia(c){
+  if (chavePeca !== "clair") return;
+  const h = HARMONIA_CLAIR[c]; if (!h) return;
+  $("#h-num").textContent = `Compasso ${c}`;
+  escreve($("#h-acorde"), h.a); escreve($("#h-funcao"), h.f);
+  $("#h-conferir").hidden = !h.conferir;
+  const lista = $("#h-lista");
+  [...lista.children].forEach(li => {
+    const aqui = +li.dataset.c === c; li.classList.toggle("aqui", aqui);
+    if (aqui) lista.scrollTop = li.offsetTop - lista.offsetTop - lista.clientHeight / 2 + li.offsetHeight / 2;
+  });
+}
+document.querySelectorAll("#maos button").forEach(b => b.onclick = () => {
+  pratica.mao = b.dataset.mao;
+  document.querySelectorAll("#maos button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  pratica.prepara();
+});
+["#de", "#ate"].forEach(s => $(s).addEventListener("change", () => { pintaCelulas(); listaHarmonia(); pratica.irPara(pratica.trecho()[0]); }));
+$("#recomecar").onclick = () => pratica.irPara(pratica.trecho()[0]);
+$("#ouvir").onclick = () => pratica.ouvir();
+$("#andamento").oninput = e => $("#andamento-v").textContent = e.target.value + "%";
+$("#arquivo").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => abrePartitura(r.result, f.name).then(() => { $(".titulo h1").textContent = f.name.replace(/\.[^.]+$/, ""); });
+  if (/\.mxl$/i.test(f.name)) r.readAsBinaryString(f); else r.readAsText(f);
+};
+
+/* barra de espaço: toca e para o trecho, como no Guitar Pro */
+addEventListener("keydown", e => {
+  if (e.code !== "Space" || e.repeat || vistaAtual !== "musica") return;
+  const alvo = e.target;
+  if (alvo.matches?.("input[type=number], input[type=text], select, textarea")) return;
+  e.preventDefault();
+  if (alvo !== document.body) alvo.blur?.();
+  pratica.ouvir();
+});
+$("#nomes").checked = guarda.ler("nomes", true);
+$("#nomes").onchange = e => {
+  guarda.pôr("nomes", e.target.checked);
+  if (!osmd) return;
+  osmd.zoom = zoomPartitura(); osmd.render(); osmd.cursor.show();
+};
+
+/* ---------- vindo da aula do dia: ?de=&ate=&andamento=&aula=1 ---------- */
+const params = new URLSearchParams(location.search);
+const daAula = params.has("aula");
+if (params.has("de")) $("#de").value = params.get("de");
+if (params.has("ate")) $("#ate").value = params.get("ate");
+if (params.has("andamento")){ $("#andamento").value = params.get("andamento"); $("#andamento-v").textContent = params.get("andamento") + "%"; }
+if (daAula){
+  $("#repetir").checked = true;
+  $("#faixa-aula").hidden = false;
+  const a = guarda.ler("aula", null);
+  if (a && a.voltasRep >= 3) escreve($("#faixa-texto"), "Parte da aula feita. Pode continuar aqui ou voltar à aula.");
+  else escreve($("#faixa-texto"), `Aula de hoje: toque os compassos ${$("#de").value} ${+$("#ate").value === +$("#de").value + 1 ? "e" : "a"} ${$("#ate").value} três vezes, devagar. ${(a?.voltasRep || 0) === 2 ? "Falta uma" : "Faltam " + (3 - (a?.voltasRep || 0))}.`);
+}
+function voltaDaAula(){
+  if (!daAula) return;
+  const a = guarda.ler("aula", null); if (!a || a.data !== hojeChave()) return;
+  a.voltasRep = (a.voltasRep || 0) + 1;
+  if (a.voltasRep >= 3){ a.feitos[2] = true; escreve($("#faixa-texto"), "Parte da aula feita. Pode continuar aqui ou voltar à aula."); }
+  else escreve($("#faixa-texto"), `Aula de hoje: mais ${3 - a.voltasRep} ${3 - a.voltasRep === 1 ? "vez" : "vezes"} esse trecho.`);
+  guarda.pôr("aula", a);
+}
+
+/* ---------- começo ---------- */
+piano.aoNota = m => pratica.nota(m);
+metronomo.inicia($("#metronomo"), () => pratica.segundos(3 / 8));   /* 9/8: uma batida por semínima pontuada */
+iniciaPiano();
+fetch("partituras/clair-de-lune.musicxml").then(r => r.text()).then(x => abrePartitura(x, "clair"))
+  .catch(() => escreve($("#carregando"), "Não consegui abrir a partitura. Abra a página pelo servidor local."));
+</script>
+<div class="festa" id="festa" hidden>
+  <div>
+    <h2>Fim <em>da peça.</em></h2>
+    <p>Você chegou ao último compasso de Clair de lune. Escolha um trecho no mapa e toque de novo.</p>
+    <button class="botao principal" onclick="this.closest('.festa').hidden=true;pratica.irPara(1)">Tocar de novo</button>
+  </div>
+</div>
+</body>
+</html>

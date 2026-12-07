@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Técnica · Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1/build/opensheetmusicdisplay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@15/build/Tone.js"></script>
+<link rel="stylesheet" href="comum/base.css">
+<style>
+.palco{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;flex:1;min-height:0}
+.coluna{display:flex;flex-direction:column;gap:10px;min-height:0}
+.papel{flex:1}
+#partitura{padding:10px 8px 20px;color:var(--tinta)}
+.ex-titulo{font-size:var(--t3);font-weight:700;letter-spacing:-.02em;color:var(--texto);margin:0;line-height:1.2}
+.ex-titulo small{display:block;font-size:var(--t1);color:var(--texto2);font-weight:400;letter-spacing:0;margin-top:2px}
+.controles{justify-content:center}
+#ouvir .ic{width:18px;height:18px}
+
+/* níveis: uma linha fina, o atual marcado em azul */
+.caminho{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.caminho > li{border-left:1px solid var(--linha);padding-left:14px}
+.caminho > li.atual{border-left-color:#3a86d0}
+.caminho > li.fechado{color:var(--texto3)}
+.caminho h3{font-size:var(--t1);font-weight:500;color:var(--texto2);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.caminho li.atual h3{color:var(--texto)}
+.caminho li.fechado h3 .ic{width:14px;height:14px}
+.caminho p{font-size:var(--t1);color:var(--texto3);margin:4px 0 0}
+.exs{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.exs a.ir{text-decoration:none}
+.exs a.ir .ic{width:12px;height:12px}
+.exs button,.exs a.ir{width:100%;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:1px solid transparent;border-radius:3px;padding:4px 8px;cursor:pointer;text-align:left;color:var(--texto2);font-size:var(--t1)}
+.exs button:hover,.exs a.ir:hover{color:var(--texto);background:var(--sup)}
+.exs button[aria-current="true"]{color:var(--texto);background:rgba(58,134,208,.14);border-color:rgba(134,172,214,.35)}
+@media (min-width:901px) and (min-height:560px){
+  body{height:100vh;overflow:hidden}
+  .cabeca{padding:10px 0 0}
+  aside.painel{overflow:auto;min-height:0;padding-right:4px}
+  #cascata{height:clamp(56px, 11vh, 120px)}
+  .teclado{height:clamp(84px, 12vh, 120px)}
+  .tecla.b{height:100%}.tecla.p{height:62%}
+  .teclado-wrap{padding-top:8px;padding-bottom:10px}
+}
+@media (max-width:900px){
+  .palco{grid-template-columns:1fr}
+  .papel{min-height:240px}
+  .exs button,.exs a.ir{min-height:44px}
+}
+</style>
+</head>
+<body class="luz fraca">
+<header class="cab">
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <nav class="nav" aria-label="Telas"><a href="repertorio.html">Músicas</a><a href="tecnica.html" aria-current="page">Técnica</a><a href="leitura.html">Leitura</a><a href="aula.html">Aula do dia</a></nav>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+
+<main>
+  <div class="cabeca foca">
+    <h1>Técnica, <em>dedo a dedo.</em></h1>
+    <p id="sub-nivel">Exercícios em níveis, do mais simples ao mais largo.</p>
+  </div>
+  <div class="controles foca" style="--i:2">
+    <div class="grupo">Mãos
+      <div class="seg" id="maos">
+        <button data-mao="duas" aria-pressed="true">Duas</button>
+        <button data-mao="direita" aria-pressed="false">Direita</button>
+        <button data-mao="esquerda" aria-pressed="false">Esquerda</button>
+      </div>
+    </div>
+    <div class="grupo">
+      <button class="botao principal" id="ouvir" title="Barra de espaço"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg><span>Ouvir o exercício</span></button>
+      <input type="range" id="andamento" min="40" max="120" step="4" value="60" aria-label="Andamento">
+      <span id="andamento-v">♩ = 60</span>
+      <button class="bic" id="metronomo" aria-pressed="false" title="Ligar o metrônomo" aria-label="Ligar o metrônomo"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#metronomo"/></svg></button>
+    </div>
+    <div class="grupo"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#som"/></svg><select id="som" aria-label="De onde sai o som"></select></div>
+  </div>
+
+  <div class="palco foca" style="--i:4">
+    <div class="coluna">
+      <h2 class="ex-titulo" id="ex-titulo">Cinco dedos<small id="ex-sub">Nível 1</small></h2>
+      <div class="papel">
+        <div class="carregando" id="carregando">Escrevendo o exercício</div>
+        <div id="partitura"></div>
+      </div>
+    </div>
+    <aside class="painel">
+      <p class="dica" id="dica">Toque as notas marcadas. Os números sobre as notas são os dedos.</p>
+      <div class="numeros">
+        <div class="num"><b id="n-limpas">0</b><span>voltas sem erro, de 3</span></div>
+        <div class="num"><b id="n-seguidos">0</b><span>notas certas seguidas</span></div>
+      </div>
+      <ol class="caminho" id="caminho"></ol>
+    </aside>
+  </div>
+</main>
+
+<div class="teclado-wrap"><div class="pista"><canvas id="cascata" aria-hidden="true"></canvas><div class="teclado" id="teclado"></div></div></div>
+
+<div class="festa" id="festa" hidden>
+  <div>
+    <h2 id="festa-t">Nível pleno</h2>
+    <p id="festa-p">Todos os exercícios deste nível ficaram plenos.</p>
+    <button class="botao principal" onclick="this.closest('.festa').hidden=true">Continuar</button>
+  </div>
+</div>
+
+<script src="comum/piano.js"></script>
+<script src="comum/espera.js"></script>
+<script src="comum/curso.js"></script>
+<script>
+"use strict";
+let ex = null;
+const E = criaEspera({
+  carregando: $("#carregando"), dica: $("#dica"),
+  aoMudar: e => { $("#n-seguidos").textContent = e.seguidos; ouvirBotao(e.ouvindo); },
+  aoVolta: r => {
+    const nivelAntes = tecnica.progressoNivel(ex.nivel), plenoAntes = tecnica.pleno(ex.id);
+    const valeu = tecnica.registra(ex, r);
+    const s = tecnica.de(ex.id), faltam = Math.max(0, PLENO - s.limpas);
+    if (!r.limpa) escreve($("#dica"), `Volta completa, com ${r.erros} ${r.erros === 1 ? "erro" : "erros"}. De novo, mais devagar se precisar.`);
+    else if (!valeu) escreve($("#dica"), `Sem erro com uma mão. Para contar, toque como o exercício pede: ${ex.maos === "duas" ? "as duas mãos juntas" : "mão " + ex.maos}.`);
+    else if (!plenoAntes && tecnica.pleno(ex.id)){
+      const prox = todosExercicios().find(e => !tecnica.pleno(e.id) && e.nivel === ex.nivel);
+      escreve($("#dica"), prox ? `Pleno. Três voltas sem erro. O próximo é ${prox.nome}, na lista ao lado.` : "Pleno. Três voltas sem erro.");
+    }
+    else if (faltam) escreve($("#dica"), faltam === 1 ? "Uma volta sem erro. Falta mais uma para este exercício ficar pleno." : `Uma volta sem erro. Faltam ${faltam} para este exercício ficar pleno.`);
+    else escreve($("#dica"), "Mais uma volta sem erro. Quer subir o andamento?");
+    if (nivelAntes < 1 && tecnica.progressoNivel(ex.nivel) >= 1){
+      const prox = NIVEIS_TECNICA[ex.nivel + 1];
+      escreve($("#festa-t"), `Nível ${ex.nivel + 1} completo`);
+      escreve($("#festa-p"), prox ? `Todos os exercícios de ${NIVEIS_TECNICA[ex.nivel].nome.toLowerCase()} ficaram plenos. O próximo é o ${nomeNivel(ex.nivel + 1)}.` : "O curso de técnica está completo.");
+      $("#festa").hidden = false;
+    }
+    mostraProgresso(); montaCaminho();
+  }
+});
+
+function ouvirBotao(tocando){
+  const b = $("#ouvir");
+  b.querySelector("use").setAttribute("href", "comum/icones.svg#" + (tocando ? "parar" : "tocar"));
+  b.querySelector("span").textContent = tocando ? "Parar" : "Ouvir o exercício";
+}
+const pontos = id => {
+  const n = Math.min(PLENO, tecnica.de(id).limpas);
+  return `<span class="pontos${n >= PLENO ? " pleno" : ""}" title="${n} de ${PLENO} voltas sem erro">${[0,1,2].map(k => `<i${k < n ? ' class="f"' : ""}></i>`).join("")}</span>`;
+};
+
+function mostraProgresso(){
+  $("#n-limpas").textContent = Math.min(PLENO, tecnica.de(ex.id).limpas);
+  const ni = tecnica.nivelAtual();
+  escreve($("#sub-nivel"), `${nomeNivel(ni)}. ${Math.round(tecnica.progressoNivel(ni) * 100)}% dos exercícios feitos.`);
+}
+
+function montaCaminho(){
+  const ol = $("#caminho"), atual = tecnica.nivelAtual();
+  ol.innerHTML = "";
+  const aq = document.createElement("li");
+  aq.innerHTML = `<h3>${AQUECIMENTO.nome}</h3><p>${amarra(AQUECIMENTO.sub)}</p>`;
+  const ua = document.createElement("ul"); ua.className = "exs";
+  AQUECIMENTO.exercicios.forEach(e => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span>${e.nome}</span>${pontos(e.id)}`;
+    b.setAttribute("aria-current", ex && e.id === ex.id);
+    b.onclick = () => abreExercicio(e);
+    const item = document.createElement("li"); item.append(b); ua.append(item);
+  });
+  aq.append(ua); ol.append(aq);
+  /* o ouvido tem tela própria */
+  const ou = document.createElement("li");
+  ou.innerHTML = `<h3>Ouvido</h3><p>${amarra("O piano toca um intervalo ou um acorde e você responde no teclado.")}</p><ul class="exs"><li><a class="ir" href="ouvido.html"><span>Intervalos, acordes e inversões</span><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg></a></li></ul>`;
+  ol.append(ou);
+  NIVEIS_TECNICA.forEach((n, i) => {
+    const li = document.createElement("li");
+    const aberto = !!n.exercicios;   /* sem cadeado: todo nível que já tem exercícios fica aberto */
+    li.className = i === atual ? "atual" : aberto ? "" : "fechado";
+    li.innerHTML = `<h3>${nomeNivel(i)}</h3>`;
+    if (aberto){
+      const ul = document.createElement("ul"); ul.className = "exs";
+      n.exercicios.forEach(e => {
+        const b = document.createElement("button");
+        b.innerHTML = `<span>${e.nome}</span>${pontos(e.id)}`;
+        b.setAttribute("aria-current", ex && e.id === ex.id);
+        b.onclick = () => abreExercicio({ ...e, nivel: i });
+        const item = document.createElement("li"); item.append(b); ul.append(item);
+      });
+      li.append(ul);
+    } else {
+      const p = document.createElement("p");
+      p.textContent = amarra(n.sub + (n.exercicios ? "" : " Chega numa próxima rodada do curso."));
+      li.append(p);
+    }
+    ol.append(li);
+  });
+}
+
+function escolheMao(m){
+  E.mao = m;
+  document.querySelectorAll("#maos button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mao === m));
+  E.prepara(true);
+}
+async function abreExercicio(e){
+  ex = e;
+  history.replaceState(null, "", "?ex=" + e.id);
+  const n = e.nivel < 0 ? AQUECIMENTO : NIVEIS_TECNICA[e.nivel];
+  $("#ex-titulo").firstChild.textContent = e.nome;
+  escreve($("#ex-sub"), `${e.nivel < 0 ? "Aquecimento, opcional" : nomeNivel(e.nivel)}. ${e.maos === "duas" ? "Mãos juntas, em oitavas." : "Uma mão de cada vez."}`);
+  /* num exercício de uma mão só, a outra mão não aparece como opção */
+  document.querySelectorAll("#maos button").forEach(b => b.hidden = e.maos !== "duas" && b.dataset.mao !== e.maos);
+  E.mao = e.maos;
+  document.querySelectorAll("#maos button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mao === e.maos));
+  escreve($("#dica"), tecnica.de(e.id).voltas ? "Toque as notas marcadas. Os números sobre as notas são os dedos." : n.porque);
+  await E.abre(xmlDoExercicio(e));
+  mostraProgresso(); montaCaminho();
+}
+
+document.querySelectorAll("#maos button").forEach(b => b.onclick = () => escolheMao(b.dataset.mao));
+$("#ouvir").onclick = () => E.ouvir();
+$("#andamento").value = guarda.ler("bpm-tecnica", 60); E.bpm = +$("#andamento").value;
+$("#andamento-v").textContent = "♩ = " + E.bpm;
+$("#andamento").oninput = e => { E.bpm = +e.target.value; $("#andamento-v").textContent = "♩ = " + E.bpm; guarda.pôr("bpm-tecnica", E.bpm); };
+addEventListener("keydown", e => {
+  if (e.code !== "Space" || e.repeat || e.target.matches?.("input[type=number], select, textarea")) return;
+  e.preventDefault(); e.target.blur?.(); E.ouvir();
+});
+
+piano.aoNota = m => E.nota(m);
+metronomo.inicia($("#metronomo"), () => 60 / E.bpm);   /* uma batida por semínima */
+iniciaPiano();
+const q = new URLSearchParams(location.search), pedido = q.get("ex"), nq = +q.get("nivel") - 1;
+const doNivel = nq >= 0 && NIVEIS_TECNICA[nq]?.exercicios
+  ? (() => { const l = todosExercicios().filter(e => e.nivel === nq); return l.find(e => !tecnica.pleno(e.id)) || l[0]; })() : null;
+abreExercicio([...AQUECIMENTO.exercicios, ...todosExercicios()].find(e => e.id === pedido) || doNivel || tecnica.proximo());
+</script>
+</body>
+</html>

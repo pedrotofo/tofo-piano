@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Músicas · Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="comum/base.css">
+<style>
+main{align-items:center}
+.pecas{list-style:none;margin:16px 0 48px;padding:0;width:100%;max-width:860px}
+.pecas li{display:grid;grid-template-columns:40px 1fr auto;gap:8px 20px;align-items:center;padding:18px 4px;border-top:1px solid var(--linha)}
+.pecas li:last-child{border-bottom:1px solid var(--linha)}
+.pecas .n{font-size:var(--t1);color:var(--texto3);font-weight:500}
+.pecas h2{font-weight:700;font-size:var(--t3);letter-spacing:-.02em;margin:0;color:var(--texto);line-height:1.2}
+.pecas p{margin:3px 0 0;font-size:var(--t1);color:var(--texto2)}
+.barra{display:block;height:2px;background:var(--linha);margin-top:10px;max-width:320px}
+.barra i{display:block;height:100%;background:var(--gelo)}
+.selo{display:inline-block;margin:0 0 6px;padding:2px 7px;border:1px solid var(--linha2,rgba(255,255,255,.18));border-radius:3px;
+  font-size:var(--t1);font-weight:500;letter-spacing:.02em;color:var(--gelo);white-space:nowrap}
+.estado{font-size:var(--t1);color:var(--texto3);text-align:right;white-space:nowrap}
+.pecas li{animation:foca var(--tempo) var(--sai) both;animation-delay:calc(var(--i,0) * var(--arpejo) + 200ms)}
+@media (max-width:600px){
+  .pecas li{grid-template-columns:28px 1fr}
+  .pecas li > :last-child{grid-column:2;justify-self:start;text-align:left}
+}
+</style>
+</head>
+<body class="luz fraca">
+<header class="cab">
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <nav class="nav" aria-label="Telas"><a href="repertorio.html" aria-current="page">Músicas</a><a href="tecnica.html">Técnica</a><a href="leitura.html">Leitura</a><a href="aula.html">Aula do dia</a></nav>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+<main>
+  <div class="cabeca foca">
+    <h1>Músicas, <em>compasso a compasso.</em></h1>
+    <p>Da mais fácil, no nível 1, à mais difícil, no nível 5. Todas ficam abertas.</p>
+  </div>
+  <ol class="pecas" id="pecas"></ol>
+</main>
+<script src="comum/piano.js"></script>
+<script src="comum/curso.js"></script>
+<script>
+"use strict";
+const dois = i => String(i + 1).padStart(2, "0");
+$("#pecas").innerHTML = REPERTORIO.map((p, i) => {
+  if (p.pagina){
+    const f = progressoPeca(p.chave, p.total);
+    return `<li style="--i:${i}"><span class="n">${dois(i)}</span><div><span class="selo" title="Dificuldade de 1 a 5">Nível&nbsp;${p.nivel}</span><h2>${amarra(p.nome)}</h2><p>${amarra(`${p.autor}. ${p.total} compassos, ${Math.round(f * 100)}% tocados sem erro.`)}</p><span class="barra" aria-hidden="true"><i style="width:${f * 100}%"></i></span></div><a class="botao principal" href="${p.pagina}"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg>Estudar</a></li>`;
+  }
+  /* sem cadeado: a peça aparece como as outras, mas diz que ainda não tem partitura para abrir */
+  const como = p.direitos ? "Tem direitos autorais: a partitura vem do MuseScore, baixada por você." : "Domínio público. A partitura ainda não está no site.";
+  return `<li class="sem-partitura" style="--i:${i}"><span class="n">${dois(i)}</span><div><span class="selo" title="Dificuldade de 1 a 5">Nível&nbsp;${p.nivel}</span><h2>${amarra(p.nome)}</h2><p>${amarra(p.autor + ". " + como)}</p></div><span class="estado">falta a partitura</span></li>`;
+}).join("");
+iniciaPiano({ teclado: false });
+document.fonts?.ready.then(() => amarraTudo());
+</script>
+</body>
+</html>

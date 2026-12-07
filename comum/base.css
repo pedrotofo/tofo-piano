@@ -1,0 +1,266 @@
+/* Tofo Piano Learning: estilo comum a todas as telas (rodada 2, 07/12/2026)
+   Fundo chapado, latão para a mão direita e o que é de hoje, azul-gelo para a mão esquerda.
+   Uma família só, Satoshi (Fontshare); títulos em 700 com -.04em, como em aerukart.com. Escala 13/16/20/32/56.
+   Métricas das diretrizes da Apple (skill apple-design, 07/12/2026):
+   - texto: 13 é o mínimo; corpo 16 no computador e 17 no celular;
+   - contraste: todo texto de até 17px com 4,5:1 ou mais sobre o fundo e a superfície
+     (texto 18,6; texto2 8,8; texto3 5,9; latão 10,4; gelo 8,6);
+   - alvos de toque: 28px de altura no computador, 44px no celular (ponteiro grosso);
+   - movimento breve, opcional e nunca o único sinal de nada. */
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&display=swap");
+
+:root{
+  --fundo:#050608; --sup:#111318; --sup2:#1a1d24; --linha:#23262e;
+  --texto:#f5f5f2; --texto2:#a9abb2; --texto3:#878a93;
+  --latao:#d9b56a; --latao2:#e8cc8f; --gelo:#86acd6; --certo:#86c9a6; --erro:#e38b84;
+  --papel:#f2eee5; --tinta:#1a1d2b;
+  --display:"Satoshi", "Segoe UI", sans-serif;   /* uma família só (07/12: Bodoni recusada) */
+  --ui:"Satoshi", "Segoe UI", sans-serif;
+  --italica:"Cormorant Garamond", "Times New Roman", serif;   /* só a 2ª linha dos títulos, como em aerukart.com */
+  --t1:13px; --t2:16px; --t3:20px; --t4:32px; --t5:56px;
+  /* movimento: um tempo a 72 bpm ~ 830 ms; frações dele */
+  --tempo:830ms; --meio:415ms; --colcheia:208ms; --arpejo:70ms;
+  --sai:cubic-bezier(.22,.8,.24,1);
+  /* apelidos dos nomes antigos, para o que ainda não foi refeito */
+  --noite:var(--fundo); --lago:var(--sup); --lago2:var(--sup2); --borda:var(--linha);
+  --prata:var(--texto2); --nevoa:var(--texto); --ouro:var(--latao); --lilas:var(--gelo);
+  --verde:var(--certo); --rosa:var(--erro);
+  --serif:var(--display); --sans:var(--ui);
+}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--colcheia)}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--fundo); color:var(--texto);
+  font-family:var(--ui); font-size:var(--t2); line-height:1.5; font-variant-numeric:tabular-nums;
+  min-height:100vh; display:flex; flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--latao);outline-offset:3px;border-radius:2px}
+[hidden]{display:none!important}
+h1,h2,h3{font-weight:500;margin:0}
+
+/* ícones de comum/icones.svg */
+.ic{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle;color:currentColor}
+.ic.g{width:24px;height:24px}
+
+/* ---------- topo ---------- */
+header{display:flex;align-items:center;gap:16px 24px;padding:24px 40px 8px;flex-wrap:wrap}
+.marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:var(--t1);font-weight:500;color:var(--texto2);letter-spacing:.01em}
+.marca .ic{color:var(--latao)}
+.marca:hover{color:var(--texto)}
+.titulo h1{font-family:var(--display);font-weight:400;font-size:var(--t4);line-height:1.05;color:var(--texto)}
+.titulo p{margin:4px 0 0;color:var(--texto2);font-size:var(--t1)}
+.titulo p b{font-weight:500;color:var(--latao)}
+.voltar{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--texto2);font-size:var(--t1);padding:6px 0}
+.voltar:hover{color:var(--texto)}
+.voltar svg{width:16px;height:16px}
+.piano-status{display:flex;align-items:center;gap:8px;font-size:var(--t1);color:var(--texto3);margin-left:auto}
+.piano-status .ic{width:18px;height:18px}
+.piano-status i{width:7px;height:7px;border-radius:50%;background:var(--texto3);display:inline-block}
+.piano-status.on{color:var(--texto2)}
+.piano-status.on i{background:var(--certo)}
+
+main{flex:1;padding:0 40px;display:flex;flex-direction:column;gap:16px;min-height:0}
+
+/* ---------- controles ---------- */
+.controles{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px 0 4px}
+.grupo{display:flex;align-items:center;gap:8px;font-size:var(--t1);color:var(--texto2)}
+.seg{display:flex;background:var(--sup);border-radius:6px;padding:2px}
+.seg button{background:none;border:0;padding:5px 12px;cursor:pointer;color:var(--texto2);border-radius:4px;font-size:var(--t1)}
+.seg button[aria-pressed="true"]{background:var(--sup2);color:var(--texto)}
+.seg button[data-mao="direita"][aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--latao)}
+.seg button[data-mao="esquerda"][aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--gelo)}
+input[type=number]{width:58px;background:var(--sup);border:0;border-radius:4px;padding:5px 6px;text-align:center}
+.chk{display:flex;align-items:center;gap:7px;cursor:pointer}
+.chk input{accent-color:var(--latao);width:15px;height:15px}
+input[type=range]{accent-color:var(--latao);width:110px}
+select{background:var(--sup);border:0;border-radius:4px;padding:5px 8px;max-width:240px}
+
+/* botões: o latão é a ação principal; o resto é discreto */
+.botao{display:inline-flex;align-items:center;gap:8px;background:var(--sup);border:0;border-radius:4px;padding:7px 14px;cursor:pointer;text-decoration:none;font-size:var(--t1);font-weight:500;color:var(--texto)}
+.botao:hover{background:var(--sup2)}
+.botao.ouro,.botao.principal{background:var(--latao);color:var(--tinta);font-size:var(--t2);padding:12px 22px}
+.botao.ouro:hover,.botao.principal:hover{background:var(--latao2)}
+.botao .ic{width:18px;height:18px}
+
+/* link com sublinhado que se desenha */
+.link{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--meio) var(--sai)}
+.link:hover{background-size:100% 1px}
+
+/* ---------- papel da partitura ---------- */
+.papel{background:var(--papel);border-radius:4px;overflow:auto;min-height:260px;position:relative}
+.carregando{position:absolute;inset:0;display:grid;place-items:center;color:#6d6a63;font-size:var(--t2)}
+.nome-nota{font-family:var(--ui);font-weight:600;pointer-events:none;paint-order:stroke;stroke:var(--papel);stroke-width:2.5px}
+.nn-dir{fill:#8a6516}.nn-esq{fill:#2f5f93}
+
+aside.painel{display:flex;flex-direction:column;gap:20px}
+aside.painel > *{flex:none}
+.dica{font-size:var(--t3);line-height:1.35;color:var(--texto);margin:0;min-height:56px}
+.numeros{display:flex;gap:28px}
+.num b{display:block;font-size:var(--t4);font-weight:400;line-height:1;color:var(--texto)}
+.num span{font-size:var(--t1);color:var(--texto3)}
+
+/* ---------- leitura de notas ---------- */
+.cartao{background:var(--papel);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:330px;position:relative}
+#nota-unica{width:320px;max-width:100%}
+.resposta{font-size:var(--t3);font-weight:500;color:var(--tinta);min-height:40px;margin:0 0 18px;text-align:center;padding:0 16px}
+.resposta.certo{color:#2c7553}.resposta.errado{color:#a8403a}
+.niveis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.niveis button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--linha);padding:10px 4px;cursor:pointer;display:flex;gap:12px;align-items:baseline;color:var(--texto2)}
+.niveis li:last-child button{border-bottom:1px solid var(--linha)}
+.niveis button[aria-pressed="true"]{color:var(--texto);box-shadow:inset 2px 0 0 var(--latao);padding-left:12px}
+.niveis button:disabled{color:var(--texto3);cursor:not-allowed}
+.niveis em{font-style:normal;font-size:var(--t1);color:var(--texto3);width:16px}
+.niveis button[aria-pressed="true"] em{color:var(--latao)}
+.niveis small{display:block;color:var(--texto3);font-size:var(--t1)}
+
+/* ---------- teclado e luar caindo ---------- */
+.teclado-wrap{padding:16px 40px 24px;overflow-x:auto}
+.pista{min-width:900px}
+#cascata{display:block;width:100%;height:130px;border-bottom:1px solid var(--linha)}
+.teclado{position:relative;height:120px;user-select:none;touch-action:none}
+.tecla{position:absolute;top:0;border-radius:0 0 3px 3px;cursor:pointer;transition:background-color .12s}
+.tecla.b{background:#ebe7dc;height:120px;border:1px solid #9c9a94;z-index:1}
+.tecla.p{background:#171b28;height:74px;z-index:2;border:1px solid #05070d}
+.tecla small{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:10px;color:#8b887f;pointer-events:none}
+.tecla.dir.b{background:var(--latao)}
+.tecla.dir.p{background:#a8843a}
+.tecla.esq.b{background:var(--gelo)}
+.tecla.esq.p{background:#4f77a3}
+.tecla.ok.b,.tecla.ok.p{background:var(--certo)!important}
+.tecla.erro{background:var(--erro)!important}
+.tecla.press{filter:brightness(.82)}
+.tecla.dica-tecla.b{background:var(--gelo)}
+.tecla.dica-tecla.p{background:#4f77a3}
+
+/* alvos de toque: 28px com mouse, 44px no dedo */
+.botao,.seg button,.voltar,.niveis button{min-height:28px}
+@media (pointer:coarse), (max-width:900px){
+  .botao,.seg button,.voltar,.niveis button,select,input[type=number]{min-height:44px}
+  .chk input{width:20px;height:20px}
+}
+
+/* ---------- respostas ao toque ---------- */
+.botao,.seg button,.niveis button{transition:transform var(--colcheia) var(--sai), background-color var(--colcheia), color var(--colcheia)}
+.botao:hover{transform:translateY(-1px)}
+.botao:active,.seg button:active,.niveis button:not(:disabled):active{transform:translateY(1px)}
+
+/* entrada: linhas sobem de dentro de uma máscara; itens entram em arpejo (--i = posição) */
+@keyframes sobe{from{transform:translateY(105%)}to{transform:none}}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mascara{display:block;overflow:hidden;padding-bottom:.08em}
+.mascara > span{display:block;animation:sobe var(--tempo) var(--sai) both}
+.arpejo{animation:surge var(--meio) var(--sai) both;animation-delay:calc(var(--atraso,300ms) + var(--i,0) * var(--arpejo))}
+
+.aviso{font-size:var(--t1);color:var(--texto2);margin:0}
+footer{padding:0 40px 20px;font-size:var(--t1);color:var(--texto3)}
+footer label{color:var(--latao);cursor:pointer;text-decoration:underline}
+
+.festa{position:fixed;inset:0;display:grid;place-items:center;background:rgba(14,18,32,.86);z-index:20}
+.festa div{text-align:center;max-width:460px;padding:24px}
+.festa h2{font-family:var(--display);font-weight:400;font-size:var(--t5);line-height:1.05;margin:0;color:var(--texto)}
+.festa p{color:var(--texto2);font-size:var(--t2)}
+
+@media (max-width:900px){
+  header,main,footer{padding-left:20px;padding-right:20px}
+  .teclado-wrap{padding-left:20px;padding-right:20px}
+  :root{--t5:44px;--t2:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* títulos: a mesma família, mais firme e mais justa */
+h1,h2,.titulo h1,.festa h2{letter-spacing:-.04em;font-weight:700}
+
+/* ================= rodada 3 (07/12/2026): o que veio de aerukart.com para as telas internas ================= */
+/* 5. fundo: quase preto, as divisões de um teclado em linhas finas e o azul entrando pela esquerda */
+.luz{position:relative;isolation:isolate}
+.luz::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 110% at -10% 55%, rgba(38,110,190,.62), rgba(38,110,190,.16) 50%, transparent 78%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px calc(100% / 14))}
+.luz.fraca::before{background:
+    radial-gradient(ellipse 45% 90% at -12% 40%, rgba(38,110,190,.38), transparent 75%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px calc(100% / 14))}
+@media (max-width:760px){
+  .luz::before,.luz.fraca::before{background:
+    radial-gradient(ellipse 100% 70% at -25% 40%, rgba(38,110,190,.45), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px calc(100% / 7))}
+}
+
+/* 1. cabeçalho: marca | navegação em caixa de borda fina | status do piano */
+.cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px 24px;padding:20px 40px 8px}
+.cab .piano-status{justify-self:end;margin-left:0}
+.nav{display:flex;border:1px solid rgba(255,255,255,.14);border-radius:3px;background:rgba(5,6,8,.6);padding:3px}
+.nav a{display:inline-flex;align-items:center;min-height:28px;padding:4px 14px;font-size:var(--t1);font-weight:500;color:var(--texto2);text-decoration:none;border-radius:2px;transition:color var(--colcheia), background-color var(--colcheia)}
+.nav a:hover{color:var(--texto)}
+.nav a[aria-current="page"]{color:#fff;background:rgba(58,134,208,.22);box-shadow:inset 0 0 0 1px rgba(134,172,214,.45)}
+@media (max-width:900px){
+  .cab{grid-template-columns:1fr auto;padding:16px 20px 4px}
+  .cab .nav{grid-column:1 / -1;grid-row:2;justify-self:stretch}
+  .nav a{flex:1;justify-content:center;padding:4px 6px;min-height:44px;text-align:center}
+  .cab .piano-status span{display:none}
+}
+
+/* 4. título de tela centralizado, uma frase curta embaixo */
+.cabeca{text-align:center;padding:20px 0 4px}
+.cabeca h1{font-size:var(--t4);line-height:1.08;font-weight:700;letter-spacing:-.04em}
+.cabeca p{margin:8px auto 0;max-width:56ch;color:var(--texto2);font-size:var(--t2)}
+
+/* 2. botão principal azul cheio; secundário cinza-escuro cheio; raio 3px */
+.botao{border-radius:3px;background:var(--sup2)}
+.botao:hover{background:#242833}
+.botao.principal,.botao.ouro{background:linear-gradient(180deg,#3a86d0,#2a6fb8);color:#fff;font-size:var(--t2);padding:11px 20px}
+.botao.principal:hover,.botao.ouro:hover{background:linear-gradient(180deg,#4590da,#3079c4)}
+
+/* 3. botões só de ícone em caixas quadradas de borda fina */
+.bic{width:36px;height:36px;display:inline-grid;place-items:center;flex:none;padding:0;cursor:pointer;text-decoration:none;
+  border:1px solid rgba(255,255,255,.14);border-radius:3px;background:rgba(5,6,8,.6);color:var(--texto);
+  transition:border-color var(--colcheia), color var(--colcheia), background-color var(--colcheia), transform var(--colcheia) var(--sai)}
+.bic .ic{width:18px;height:18px}
+.bic:hover,.bic:focus-visible{border-color:var(--gelo);color:var(--gelo);background:rgba(134,172,214,.08)}
+.bic:active{transform:translateY(1px)}
+.bic[aria-pressed="true"]{border-color:#3a86d0;color:#fff;background:rgba(58,134,208,.25)}
+@media (pointer:coarse), (max-width:900px){ .bic{width:44px;height:44px} }
+
+/* 6. entrada: chega desfocado e entra em foco, uma vez por tela */
+@keyframes foca{from{opacity:0;filter:blur(8px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+.foca{animation:foca var(--tempo) var(--sai) both;animation-delay:calc(var(--i,0) * var(--arpejo) + 60ms)}
+
+/* 7. papel com raio 3px; 8. o azul profundo é só para ação e "agora" */
+.papel,.cartao{border-radius:3px}
+.seg{border-radius:3px}
+.seg button{border-radius:2px}
+.seg button[aria-pressed="true"]{background:var(--sup2)}
+.chk input,input[type=range]{accent-color:#3a86d0}
+:focus-visible{outline-color:var(--gelo)}
+.niveis button[aria-pressed="true"]{box-shadow:inset 2px 0 0 #3a86d0}
+.niveis button[aria-pressed="true"] em{color:var(--gelo)}
+footer label{color:var(--gelo)}
+.festa{background:rgba(5,6,8,.88)}
+
+/* progresso de um exercício: três voltas limpas = três pontinhos */
+.pontos{display:inline-flex;gap:4px;flex:none}
+.pontos i{width:7px;height:7px;border-radius:50%;border:1px solid var(--texto3)}
+.pontos i.f{background:var(--gelo);border-color:var(--gelo)}
+.pontos.pleno i{background:var(--certo);border-color:var(--certo)}
+.botao,.grupo > span,.nav a{white-space:nowrap}
+@media (max-width:480px){ input[type=range]{width:72px} .grupo{gap:6px} }
+
+/* como em aerukart.com: a segunda linha do título em Cormorant Garamond itálica 400, maior que a primeira
+   (lá, 62px em Satoshi 700 e 85px na itálica), na mesma linha do resto do título; o trecho itálico
+   não quebra por dentro, então no celular a quebra cai entre as duas fontes; o menu em caixa alta */
+h1 em,.cabeca h1 em,.festa h2 em{display:inline;white-space:nowrap;font-family:var(--italica);font-style:italic;font-weight:400;
+  font-size:1.3em;line-height:.95;letter-spacing:-.015em;color:var(--texto)}
+.nav a{text-transform:uppercase;letter-spacing:.02em}
+:root{color-scheme:dark}
+.numeros{flex-wrap:wrap;gap:12px 28px}
+.palco > *,.etapa > *,.leitura > *{min-width:0}

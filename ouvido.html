@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvido · Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1/build/opensheetmusicdisplay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@15/build/Tone.js"></script>
+<link rel="stylesheet" href="comum/base.css">
+<style>
+main{align-items:center}
+.seg-nivel{margin:6px 0 18px}
+.cartao-ouvido{width:100%;max-width:640px;padding:28px 28px 24px;border:1px solid var(--linha);border-radius:4px;background:var(--sup);display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center}
+.pergunta{font-size:var(--t3);font-weight:700;letter-spacing:-.02em;color:var(--texto);margin:0;line-height:1.25}
+.resposta{font-size:var(--t2);color:var(--texto2);margin:0;min-height:1.5em}
+.resposta.certo{color:var(--certo)}
+.resposta.errado{color:#e8a0a0}
+.botoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cartao-ouvido .numeros{justify-content:center}
+.ouvido-nota{font-size:var(--t1);color:var(--texto3);margin:0}
+.teclado-wrap{margin-top:auto}
+@media (min-width:901px) and (min-height:560px){ body{min-height:100vh} }
+</style>
+</head>
+<body class="luz fraca">
+<header class="cab">
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <nav class="nav" aria-label="Telas"><a href="repertorio.html">Músicas</a><a href="tecnica.html" aria-current="page">Técnica</a><a href="leitura.html">Leitura</a><a href="aula.html">Aula do dia</a></nav>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+<main>
+  <div class="cabeca foca">
+    <h1>Ouvido, <em>nota a nota.</em></h1>
+    <p>O piano toca, você responde no teclado. Todos os níveis ficam abertos.</p>
+  </div>
+  <div class="seg seg-nivel foca" id="niveis" style="--i:2">
+    <button data-n="0" aria-pressed="true">Intervalos</button>
+    <button data-n="1" aria-pressed="false">Acordes</button>
+    <button data-n="2" aria-pressed="false">Inversões</button>
+  </div>
+  <div class="cartao-ouvido foca" style="--i:3">
+    <p class="pergunta" id="pergunta">Ouça e responda no teclado.</p>
+    <p class="resposta" id="resposta" aria-live="polite"></p>
+    <div class="botoes">
+      <button class="botao principal" id="ouvir"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg><span>Ouvir de novo</span></button>
+      <button class="botao" id="proximo">Próximo</button>
+    </div>
+    <div class="numeros">
+      <div class="num"><b id="n-seguidos">0</b><span>acertos seguidos</span></div>
+      <div class="num"><b id="n-total">0</b><span id="n-total-t">acertos neste nível</span></div>
+    </div>
+    <p class="ouvido-nota" id="nota-nivel"></p>
+  </div>
+</main>
+
+<div class="teclado-wrap"><div class="pista"><div class="teclado" id="teclado"></div></div></div>
+
+<script src="comum/piano.js"></script>
+<script src="comum/curso.js"></script>
+<script>
+"use strict";
+/* três níveis: o piano toca, você responde tocando.
+   intervalos: a primeira nota aparece marcada; você toca a segunda (vale em qualquer oitava).
+   acordes: a nota de baixo aparece marcada; você toca as três notas do acorde (qualquer posição).
+   inversões: a nota mais grave aparece marcada; você toca o acorde com essa nota embaixo. */
+const INTERVALOS = ["uníssono","segunda menor","segunda maior","terça menor","terça maior","quarta justa","trítono","quinta justa","sexta menor","sexta maior","sétima menor","sétima maior","oitava"];
+const INVERSOES = ["estado fundamental", "primeira inversão", "segunda inversão"];
+const NIVEIS = [
+  { nome: "Intervalos", nota: "Os doze intervalos dentro de uma oitava, subindo a partir da nota marcada." },
+  { nome: "Acordes", nota: "Acordes maiores e menores. Vale tocar as três notas em qualquer posição." },
+  { nome: "Inversões", nota: "O mesmo acorde com outra nota embaixo. Toque a nota marcada como a mais grave." }
+];
+const dados = guarda.ler("ouvido", {});
+const placar = n => dados[n] ??= { acertos: 0, tentativas: 0 };
+let nivel = 0, q = null, apertadas = new Set(), respondeu = false, seguidos = 0;
+const sorteia = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+function novaPergunta(){
+  limpaTeclas("dica-tecla", "ok", "erro");
+  apertadas.clear(); respondeu = false;
+  $("#resposta").className = "resposta"; $("#resposta").textContent = "";
+  const raiz = sorteia(55, 67);
+  if (nivel === 0){
+    const s = sorteia(1, 12);
+    q = { notas: [raiz, raiz + s], marca: raiz, nome: INTERVALOS[s], s };
+    escreve($("#pergunta"), `A primeira nota é ${NOMES[raiz % 12]}. Toque a segunda.`);
+  } else {
+    const menor = Math.random() < .5, tri = [0, menor ? 3 : 4, 7].map(x => raiz + x);
+    const inv = nivel === 2 ? sorteia(0, 2) : 0;
+    const vozes = tri.map((m, i) => i < inv ? m + 12 : m).sort((a, b) => a - b);
+    q = { notas: vozes, marca: vozes[0], quer: 3, baixo: vozes[0] % 12,
+          nome: `${NOMES[raiz % 12]} ${menor ? "menor" : "maior"}` + (nivel === 2 ? `, ${INVERSOES[inv]}` : "") };
+    escreve($("#pergunta"), nivel === 1 ? `A nota de baixo é ${NOMES[raiz % 12]}. Toque o acorde.` : `A nota mais grave é ${NOMES[vozes[0] % 12]}. Toque o acorde com ela embaixo.`);
+  }
+  teclas[q.marca]?.classList.add("dica-tecla"); mostraTecla(q.marca);
+  setTimeout(ouvir, 250);
+}
+function ouvir(){
+  if (!q) return;
+  if (nivel === 0){ tocaNoPiano(q.notas[0], 70, .9); setTimeout(() => tocaNoPiano(q.notas[1], 70, .9), 800); setTimeout(() => q.notas.forEach(m => tocaNoPiano(m, 60, 1.4)), 1700); }
+  else { q.notas.forEach((m, i) => setTimeout(() => tocaNoPiano(m, 65, 1.2), i * 350)); setTimeout(() => q.notas.forEach(m => tocaNoPiano(m, 60, 1.6)), q.notas.length * 350 + 300); }
+}
+/* as notas tocadas contam até a resposta ter o tamanho da pergunta (a nota marcada não precisa ser tocada no nível 1) */
+piano.aoNota = m => {
+  if (!q || respondeu) return;
+  if (nivel === 0){
+    const raiz = q.notas[0], d = ((m - raiz) % 12 + 12) % 12;
+    if (m === raiz || (q.s !== 12 && d === 0)) return;   // tocou a nota marcada: ainda não é a resposta
+    return corrige([m], q.s === 12 ? d === 0 : d === q.s);
+  }
+  apertadas.add(m);
+  const pcs = new Set([...apertadas].map(x => x % 12));
+  if (pcs.size < 3) return;
+  const quer = new Set(q.notas.map(x => x % 12));
+  const mesmas = [...pcs].every(x => quer.has(x)) && pcs.size === quer.size;
+  const baixoOk = nivel === 1 || Math.min(...apertadas) % 12 === q.baixo;
+  corrige([...apertadas], mesmas && baixoOk);
+};
+function corrige(tocadas, certo){
+  respondeu = true;
+  const p = placar(nivel); p.tentativas++;
+  if (certo){ p.acertos++; seguidos++; } else seguidos = 0;
+  guarda.pôr("ouvido", dados);
+  tocadas.forEach(m => teclas[m]?.classList.add(certo ? "ok" : "erro"));
+  if (!certo) q.notas.forEach(m => teclas[m]?.classList.add("dica-tecla"));
+  $("#resposta").className = "resposta " + (certo ? "certo" : "errado");
+  escreve($("#resposta"), certo ? `Certo: ${q.nome}.` : `Era ${q.nome}. As teclas azuis mostram a resposta.`);
+  placarNaTela();
+  if (certo) setTimeout(() => { if (respondeu) novaPergunta(); }, 1600);
+}
+function placarNaTela(){
+  $("#n-seguidos").textContent = seguidos;
+  $("#n-total").textContent = placar(nivel).acertos;
+  $("#n-total-t").textContent = amarra(`acertos em ${placar(nivel).tentativas} tentativas`);
+}
+function escolheNivel(n){
+  nivel = n; seguidos = 0;
+  document.querySelectorAll("#niveis button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === n));
+  escreve($("#nota-nivel"), NIVEIS[n].nota);
+  placarNaTela(); novaPergunta();
+}
+document.querySelectorAll("#niveis button").forEach(b => b.onclick = () => escolheNivel(+b.dataset.n));
+$("#ouvir").onclick = ouvir;
+$("#proximo").onclick = novaPergunta;
+iniciaPiano();
+escolheNivel(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula do dia · Tofo Piano Learning</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1/build/opensheetmusicdisplay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@15/build/Tone.js"></script>
+<link rel="stylesheet" href="comum/base.css">
+<style>
+/* os três passos da aula, como uma linha do tempo; o atual em azul */
+.trilha{list-style:none;margin:6px auto 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px;width:100%;max-width:960px}
+.trilha button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;border-bottom:2px solid var(--linha);padding:10px 4px 10px 0;cursor:pointer;text-align:left;color:var(--texto2)}
+.trilha button[aria-current="step"]{border-bottom-color:#3a86d0;color:var(--texto)}
+.trilha .n{width:28px;height:28px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:3px;font-size:var(--t1);font-weight:700;color:var(--texto2)}
+.trilha button[aria-current="step"] .n{border-color:rgba(134,172,214,.6);color:var(--gelo)}
+.trilha li.feito .n{border-color:rgba(134,201,166,.5);color:var(--certo)}
+.trilha .n .ic{width:16px;height:16px}
+.trilha strong{display:block;font-weight:500;font-size:var(--t2)}
+.trilha small{display:block;font-size:var(--t1);color:var(--texto2)}
+.etapa{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;flex:1;min-height:0;padding-top:8px}
+.etapa:not([hidden]),.fim-aula:not([hidden]){animation:foca var(--meio) var(--sai) both}
+.coluna{display:flex;flex-direction:column;gap:8px;min-height:0}
+.papel{flex:1}
+#partitura{padding:10px 8px 20px;color:var(--tinta)}
+.mostra-rep{background:var(--papel);color:var(--tinta);border-radius:3px;padding:28px 32px;align-self:start}
+.mostra-rep h2{font-weight:700;font-size:var(--t4);letter-spacing:-.04em;margin:0;line-height:1.1}
+.mostra-rep h2 em{display:block;font-family:var(--italica);font-style:italic;font-weight:400;font-size:1.3em;line-height:.95;letter-spacing:-.015em}
+.mostra-rep p{font-size:var(--t2);line-height:1.5;margin:14px 0 0;max-width:46ch}
+.mostra-rep ul{margin:12px 0 22px;padding-left:20px;font-size:var(--t1);color:#3f4459}
+.fim-aula{text-align:center;padding:40px 0}
+.fim-aula h2{font-weight:700;font-size:var(--t5);line-height:1.05;margin:0;color:var(--texto)}
+.fim-aula p{max-width:46ch;margin:14px auto 24px;color:var(--texto2)}
+@media (min-width:901px) and (min-height:560px){
+  body{height:100vh;overflow:hidden}
+  .cabeca{padding:10px 0 0}
+  main{gap:6px}
+  aside.painel{overflow:auto;min-height:0}
+  #cascata{height:clamp(56px, 10vh, 120px)}
+  .teclado{height:clamp(84px, 12vh, 120px)}
+  .tecla.b{height:100%}.tecla.p{height:62%}
+  .teclado-wrap{padding-top:8px;padding-bottom:10px}
+}
+@media (max-width:900px){
+  .etapa{grid-template-columns:1fr}
+  .trilha{gap:0 8px}
+  .trilha button{flex-direction:column;align-items:flex-start;gap:6px}
+  .trilha strong{font-size:var(--t1)}
+  .trilha small{display:none}
+  .mostra-rep{padding:22px 20px}
+}
+</style>
+</head>
+<body class="luz fraca">
+<header class="cab">
+  <a class="marca" href="index.html"><svg class="ic g" aria-hidden="true"><use href="comum/icones.svg#lua"/></svg>Tofo Piano Learning</a>
+  <nav class="nav" aria-label="Telas"><a href="repertorio.html">Músicas</a><a href="tecnica.html">Técnica</a><a href="leitura.html">Leitura</a><a href="aula.html" aria-current="page">Aula do dia</a></nav>
+  <div class="piano-status" id="status"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#piano"/></svg><span>Procurando o piano</span><i></i></div>
+</header>
+
+<main>
+  <div class="cabeca foca">
+    <h1>Aula <em>de hoje.</em></h1>
+    <p id="data">Três partes, uns quinze minutos.</p>
+  </div>
+  <ol class="trilha foca" id="trilha" style="--i:2"></ol>
+
+  <!-- 1. aquecimento: técnica no modo espera -->
+  <section class="etapa" id="etapa-0" hidden>
+    <div class="coluna">
+      <div class="controles">
+        <div class="grupo">
+          <button class="botao principal" id="ouvir" title="Barra de espaço"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg><span>Ouvir o exercício</span></button>
+          <input type="range" id="andamento" min="40" max="120" step="4" value="60" aria-label="Andamento">
+          <span id="andamento-v">♩ = 60</span>
+        </div>
+        <div class="grupo"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#som"/></svg><select id="som" aria-label="De onde sai o som"></select></div>
+      </div>
+      <div class="papel">
+        <div class="carregando" id="carregando">Escrevendo o exercício</div>
+        <div id="partitura"></div>
+      </div>
+    </div>
+    <aside class="painel">
+      <p class="dica" id="dica">Comece devagar. Os números sobre as notas são os dedos.</p>
+      <div class="numeros">
+        <div class="num"><b id="n-voltas">0</b><span>voltas de 3</span></div>
+        <div class="num"><b id="n-limpas">0</b><span>sem nenhum erro</span></div>
+      </div>
+      <p class="aviso" id="porque"></p>
+    </aside>
+  </section>
+
+  <!-- 2. leitura -->
+  <section class="etapa" id="etapa-1" hidden>
+    <div class="cartao">
+      <div id="nota-unica"></div>
+      <p class="resposta" id="resposta">Toque esta nota no piano.</p>
+    </div>
+    <aside class="painel">
+      <p class="dica" id="dica-leitura">Dez notas certas, no seu nível de leitura. Sem pressa: o que conta é acertar.</p>
+      <div class="numeros">
+        <div class="num"><b id="n-certas">0</b><span>certas de 10</span></div>
+        <div class="num"><b id="l-tempo">–</b><span>segundos por nota</span></div>
+      </div>
+      <p class="aviso" id="nivel-leitura"></p>
+    </aside>
+  </section>
+
+  <!-- 3. repertório -->
+  <section class="etapa" id="etapa-2" hidden>
+    <div class="mostra-rep">
+      <h2>Clair <em>de lune.</em></h2>
+      <p id="rep-texto"></p>
+      <ul id="rep-lista"></ul>
+      <a class="botao principal" id="rep-abrir" href="musica.html">Abrir nesses compassos</a>
+    </div>
+    <aside class="painel">
+      <p class="dica">Um trecho curto, bem tocado, vale mais que a peça inteira com tropeços.</p>
+      <p class="aviso">Se travar com as duas mãos, toque cada mão sozinha e deixe o piano tocar a outra. O andamento já abre em 55%.</p>
+    </aside>
+  </section>
+
+  <section class="fim-aula" id="etapa-3" hidden>
+    <h2>Aula <em>feita.</em></h2>
+    <p id="fim-texto">As três partes de hoje estão feitas. Amanhã a aula muda de acordo com o que você tocou.</p>
+    <a class="botao principal" href="index.html">Voltar ao início</a>
+  </section>
+</main>
+
+<div class="teclado-wrap"><div class="pista"><canvas id="cascata" aria-hidden="true"></canvas><div class="teclado" id="teclado"></div></div></div>
+
+<script src="comum/piano.js"></script>
+<script src="comum/espera.js"></script>
+<script src="comum/leitura.js"></script>
+<script src="comum/curso.js"></script>
+<script>
+"use strict";
+let aula = aulaDeHoje(), etapa = -1;
+const ex = todosExercicios().find(e => e.id === aula.exercicio) || tecnica.proximo();
+const nomesEtapa = ["Aquecimento", "Leitura", "Clair de lune"];
+const detalhes = [ex.nome, NIVEIS_LEITURA[aula.leitura].nome, trechoTexto(aula.trecho).replace(/^./, c => c.toUpperCase())];
+$("#data").textContent = amarra(new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + ". Três partes, uns quinze minutos.");
+
+function trilha(){
+  $("#trilha").innerHTML = nomesEtapa.map((n, i) => `<li class="${aula.feitos[i] ? "feito" : ""}"><button data-i="${i}" ${i === etapa ? 'aria-current="step"' : ""}><span class="n">${aula.feitos[i] ? '<svg class="ic" aria-hidden="true"><use href="comum/icones.svg#certo"/></svg>' : i + 1}</span><span><strong>${amarra(n)}</strong><small>${amarra(detalhes[i])}</small></span></button></li>`).join("");
+  $("#trilha").querySelectorAll("button").forEach(b => b.onclick = () => vai(+b.dataset.i));
+}
+
+/* ---------- 1. aquecimento ---------- */
+let voltas = 0, limpas = 0;
+const E = criaEspera({
+  carregando: $("#carregando"), dica: $("#dica"),
+  aoMudar: e => { const b = $("#ouvir"); b.querySelector("use").setAttribute("href", "comum/icones.svg#" + (e.ouvindo ? "parar" : "tocar")); b.querySelector("span").textContent = e.ouvindo ? "Parar" : "Ouvir o exercício"; },
+  aoVolta: r => {
+    tecnica.registra(ex, r);
+    voltas++; if (r.limpa) limpas++;
+    $("#n-voltas").textContent = Math.min(3, voltas); $("#n-limpas").textContent = limpas;
+    if (voltas >= 3){
+      aula = marcaAula(0); trilha();
+      escreve($("#dica"), limpas ? "Mãos aquecidas. Agora a leitura." : "Três voltas feitas. As mãos já estão quentes; agora a leitura.");
+      E.ativo = false; setTimeout(() => vai(1), 1600);
+    } else escreve($("#dica"), r.limpa ? `Uma volta limpa. Mais ${3 - voltas}.` : `Volta com ${r.erros} ${r.erros === 1 ? "erro" : "erros"}. Mais ${3 - voltas}, sem pressa.`);
+  }
+});
+
+/* ---------- 2. leitura ---------- */
+let certas = 0;
+leitura.aoAcerto = () => {
+  if (etapa !== 1) return;
+  certas++; $("#n-certas").textContent = Math.min(10, certas);
+  if (certas === 10){
+    aula = marcaAula(1); trilha();
+    escreve($("#dica-leitura"), "Dez certas. Agora a música.");
+    setTimeout(() => vai(2), 1400);
+  }
+};
+
+/* ---------- 3. repertório ---------- */
+function mostraRepertorio(){
+  const [de, ate] = aula.trecho, st = guarda.ler("stats-clair", {});
+  const temErros = aula.dificeis.some(c => st[c]?.erros);
+  escreve($("#rep-texto"), temErros
+    ? `Os ${trechoTexto(aula.trecho)} são onde você mais tropeça. Toque o trecho três vezes, devagar, com a partitura esperando você.`
+    : `Ainda não há erros gravados, então seguimos do primeiro trecho que você ainda não toca sem erro: ${trechoTexto(aula.trecho)}, três vezes, devagar.`);
+  $("#rep-lista").innerHTML = aula.dificeis.map(c => `<li>${amarra(`Compasso ${c}: ${st[c]?.erros || 0} erros, ${Math.min(3, st[c]?.duas || 0)} de 3 vezes sem erro`)}</li>`).join("");
+  $("#rep-abrir").href = `musica.html?de=${de}&ate=${ate}&andamento=55&aula=1`;
+  $("#rep-abrir").textContent = aula.voltasRep >= 3 ? "Tocar de novo" : aula.voltasRep ? `Continuar, faltam ${3 - aula.voltasRep}` : "Abrir nesses compassos";
+}
+
+/* ---------- troca de etapa ---------- */
+function vai(i){
+  etapa = i;
+  [0, 1, 2, 3].forEach(k => $("#etapa-" + k).hidden = k !== i);
+  E.ativo = i === 0; E.paraOuvir(); limpaTeclas("dir", "esq", "ok", "erro", "dica-tecla");
+  if (i === 0){
+    $("#porque").textContent = amarra(NIVEIS_TECNICA[ex.nivel].porque);
+    if (!E.passos.length) E.abre(xmlDoExercicio(ex)); else E.irPara(0);
+  }
+  if (i === 1){ leitura.abre(aula.leitura); escreve($("#nivel-leitura"), `Nível ${aula.leitura + 1}: ${NIVEIS_LEITURA[aula.leitura].nome.toLowerCase()}, ${NIVEIS_LEITURA[aula.leitura].sub}.`); }
+  if (i === 2) mostraRepertorio();
+  E.desenha(); trilha(); amarraTudo();
+}
+
+$("#ouvir").onclick = () => E.ouvir();
+$("#andamento").value = guarda.ler("bpm-tecnica", 60); E.bpm = +$("#andamento").value;
+$("#andamento-v").textContent = "♩ = " + E.bpm;
+$("#andamento").oninput = e => { E.bpm = +e.target.value; $("#andamento-v").textContent = "♩ = " + E.bpm; guarda.pôr("bpm-tecnica", E.bpm); };
+addEventListener("keydown", e => {
+  if (etapa !== 0 || e.code !== "Space" || e.repeat || e.target.matches?.("input[type=number], select, textarea")) return;
+  e.preventDefault(); e.target.blur?.(); E.ouvir();
+});
+/* quando volta de Clair de lune para esta aba, a aula pode ter mudado */
+addEventListener("pageshow", () => { aula = aulaDeHoje(); trilha(); if (etapa === 2) mostraRepertorio(); if (aula.feitos.every(Boolean) && etapa === 2) vai(3); });
+
+piano.aoNota = m => { if (etapa === 0) E.nota(m); else if (etapa === 1) leitura.nota(m); };
+E.mao = ex.maos;
+iniciaPiano();
+const primeira = aula.feitos.findIndex(f => !f);
+vai(primeira === -1 ? 3 : primeira);
+</script>
+</body>
+</html>
