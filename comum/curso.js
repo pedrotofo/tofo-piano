@@ -148,19 +148,45 @@ const tecnica = {
 
 /* ---------- repertório ---------- */
 /* nível: 1 é o mais fácil, 5 o mais difícil; a lista aparece nessa ordem e nenhuma peça fica travada */
+/* peças prontas: chave (progresso em stats-<chave>), arquivo em partituras/, total de compassos,
+   bpm de base na semínima, metro (a batida do metrônomo, em frações da semibreve), título em duas partes,
+   linha de baixo do título e o crédito do rodapé (HTML) */
+const MUTOPIA = '<a href="https://www.mutopiaproject.org/">Mutopia Project</a>';
 const REPERTORIO = [
-  { nome: "Prelúdio op. 28 nº 4, em Mi menor", autor: "Chopin", nivel: 1 },
-  { nome: "Gymnopédie nº 1", autor: "Satie", nivel: 1 },
-  { nome: "Prelúdio op. 28 nº 7, em Lá maior", autor: "Chopin", nivel: 1 },
-  { nome: "Gnossienne nº 1", autor: "Satie", nivel: 2 },
-  { nome: "Prelúdio op. 28 nº 20, em Dó menor", autor: "Chopin", nivel: 2 },
-  { nome: "Valsa em Lá menor, B. 150", autor: "Chopin", nivel: 2 },
-  { nome: "Air, da Suíte nº 3 (arranjo)", autor: "Bach", nivel: 3 },
+  { chave: "chopin-28-4", nome: "Prelúdio op. 28 nº 4, em Mi menor", autor: "Chopin", nivel: 1,
+    arquivo: "chopin-28-4.musicxml", total: 26, bpm: 56, metro: 1/4, titulo: ["Prelúdio", "em Mi menor."],
+    sub: "Frédéric Chopin, Prelúdios op. 28, nº 4. Largo",
+    credito: `Partitura de domínio público (${MUTOPIA}, edição Peters de 1879, digitada por Magnus Lewis-Smith). O compasso 1 é a anacruse.` },
+  { chave: "gymnopedie-1", nome: "Gymnopédie nº 1", autor: "Satie", nivel: 1,
+    arquivo: "gymnopedie-1.musicxml", total: 78, bpm: 66, metro: 1/4, titulo: ["Gymnopédie", "nº 1."],
+    sub: "Erik Satie, 1888. Lent et douloureux",
+    credito: `Partitura de domínio público (${MUTOPIA}, edição Dover, digitada por Evin Robertson), escrita por inteiro, sem ritornelo.` },
+  { chave: "chopin-28-7", nome: "Prelúdio op. 28 nº 7, em Lá maior", autor: "Chopin", nivel: 1,
+    arquivo: "chopin-28-7.musicxml", total: 17, bpm: 80, metro: 1/4, titulo: ["Prelúdio", "em Lá maior."],
+    sub: "Frédéric Chopin, Prelúdios op. 28, nº 7. Andantino",
+    credito: `Partitura de domínio público (${MUTOPIA}, edição Peters, digitada por Magnus Lewis-Smith). O compasso 1 é a anacruse.` },
+  { chave: "gnossienne-1", nome: "Gnossienne nº 1", autor: "Satie", nivel: 2,
+    arquivo: "gnossienne-1.musicxml", total: 82, bpm: 66, metro: 1/4, titulo: ["Gnossienne", "nº 1."],
+    sub: "Erik Satie, 1890. Lent",
+    credito: `Partitura do ${MUTOPIA} (edição Salabert de 1913, digitada por Knute Snortum), licença <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Satie não escreveu barras de compasso; as daqui são de 4 tempos, para estudar por trecho. Esta versão segue a mesma licença.` },
+  { chave: "chopin-28-20", nome: "Prelúdio op. 28 nº 20, em Dó menor", autor: "Chopin", nivel: 2,
+    arquivo: "chopin-28-20.musicxml", total: 13, bpm: 42, metro: 1/4, titulo: ["Prelúdio", "em Dó menor."],
+    sub: "Frédéric Chopin, Prelúdios op. 28, nº 20. Largo",
+    credito: `Partitura de domínio público (${MUTOPIA}, edição Peters, digitada por Magnus Lewis-Smith).` },
+  { nome: "Valsa em Lá menor, B. 150", autor: "Chopin", nivel: 2, falta: "Domínio público, mas não está no Mutopia. A partitura ainda não está no site." },
+  { chave: "air-bach", nome: "Air, da Suíte nº 3 (arranjo)", autor: "Bach", nivel: 3,
+    arquivo: "air-bach.musicxml", total: 36, bpm: 54, metro: 1/4, titulo: ["Air,", "da Suíte nº 3."],
+    sub: "Johann Sebastian Bach, BWV 1068. Arranjo em duas vozes",
+    credito: `Arranjo para piano feito para este site a partir da partitura de orquestra do ${MUTOPIA} (Bach-Gesellschaft, digitada por Jeff Covey), licença <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>: a mão direita toca o primeiro violino e a esquerda, o baixo contínuo, com os ritornelos escritos por inteiro. Esta versão segue a mesma licença.` },
   { nome: "Comptine d'un autre été", autor: "Yann Tiersen", direitos: true, nivel: 3 },
   { nome: "La Femme d'Argent", autor: "Air", direitos: true, nivel: 3 },
-  { nome: "Rêverie", autor: "Debussy", nivel: 4 },
-  { chave: "clair", nome: "Clair de lune", autor: "Debussy", total: 72, pagina: "musica.html", nivel: 5 }
+  { nome: "Rêverie", autor: "Debussy", nivel: 4, falta: "Domínio público, mas não está no Mutopia. A partitura ainda não está no site." },
+  { chave: "clair", nome: "Clair de lune", autor: "Debussy", nivel: 5,
+    arquivo: "clair-de-lune.musicxml", total: 72, bpm: 66, metro: 3/8, titulo: ["Clair", "de lune."],
+    sub: "Claude Debussy, Suite bergamasque",
+    credito: "Partitura de domínio público (Mutopia Project, edição Fromont de 1905)." }
 ];
+for (const p of REPERTORIO) if (p.arquivo) p.pagina = p.chave === "clair" ? "musica.html" : "musica.html?peca=" + p.chave;
 
 /* os compassos em que você mais erra, entre os que ainda não estão plenos */
 function compassosDificeis(chave, total, n = 3){

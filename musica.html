@@ -65,8 +65,8 @@
 
 <main>
   <div class="cabeca foca">
-    <h1 class="uma-linha">Clair <em>de lune.</em></h1>
-    <p>Claude Debussy, Suite bergamasque. <b id="pct">0%</b> dos compassos tocados sem erro.</p>
+    <h1 class="uma-linha" id="titulo">Clair <em>de lune.</em></h1>
+    <p><span id="sub">Claude Debussy, Suite bergamasque</span>. <b id="pct">0%</b> dos compassos tocados sem erro.</p>
   </div>
   <section class="vista foca" id="vista-musica" style="--i:3">
     <div class="faixa-aula" id="faixa-aula" hidden><span id="faixa-texto">Aula de hoje: toque o trecho três vezes.</span><a class="botao" href="aula.html">Voltar à aula</a></div>
@@ -79,9 +79,9 @@
         </div>
       </div>
       <div class="grupo">Compassos
-        <input type="number" id="de" min="1" max="72" value="1" aria-label="Primeiro compasso">
+        <input type="number" id="de" min="1" value="1" aria-label="Primeiro compasso">
         <span>a</span>
-        <input type="number" id="ate" min="1" max="72" value="72" aria-label="Último compasso">
+        <input type="number" id="ate" min="1" value="1" aria-label="Último compasso">
         <label class="chk"><input type="checkbox" id="repetir" checked> repetir</label>
         <button class="bic" id="recomecar" title="Voltar ao começo do trecho" aria-label="Voltar ao começo do trecho"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#voltar"/></svg></button>
       </div>
@@ -106,7 +106,7 @@
       <aside class="painel">
         <p class="dica" id="dica">Toque as notas marcadas no teclado. A partitura espera você acertar para seguir.</p>
         <div class="numeros">
-          <div class="num"><b id="n-compasso">1</b><span>compasso de 72</span></div>
+          <div class="num"><b id="n-compasso">1</b><span id="n-total">compasso de 72</span></div>
           <div class="num"><b id="n-seguidos">0</b><span>acertos seguidos</span></div>
           <div class="num"><b id="n-minutos">0</b><span>minutos hoje</span></div>
           <div class="num"><b id="n-dias">0</b><span>dias seguidos</span></div>
@@ -123,14 +123,22 @@
 
 <div class="teclado-wrap"><div class="pista"><canvas id="cascata" aria-hidden="true"></canvas><div class="teclado" id="teclado"></div></div></div>
 <footer>
-  <span id="rodape">Partitura de domínio público (Mutopia Project, edição Fromont de 1905). Quer outra peça? <label for="arquivo">Abra um arquivo MusicXML</label>.</span>
+  <span id="rodape"><span id="credito">Partitura de domínio público (Mutopia Project, edição Fromont de 1905).</span> Quer outra peça? <label for="arquivo">Abra um arquivo MusicXML</label>.</span>
   <input type="file" id="arquivo" accept=".xml,.musicxml,.mxl" hidden>
 </footer>
 
 <script src="comum/piano.js"></script>
+<script src="comum/curso.js"></script>
 <script>
 "use strict";
 const vistaAtual = "musica";
+/* ---------- qual peça: musica.html?peca=chave (sem peca, Clair de lune) ---------- */
+const params = new URLSearchParams(location.search);
+const peca = REPERTORIO.find(p => p.arquivo && p.chave === (params.get("peca") || "clair")) || REPERTORIO.find(p => p.chave === "clair");
+document.title = peca.nome + " · Tofo Piano Learning";
+$("#titulo").innerHTML = `${peca.titulo[0]} <em>${peca.titulo[1]}</em>`;
+$("#sub").textContent = peca.sub;
+$("#credito").innerHTML = peca.credito;
 /* ---------- progresso da peça e botão de ouvir ---------- */
 function desenhaLua(f){
   $("#pct").textContent = Math.round(Math.max(0, Math.min(1, f)) * 100) + "%";
@@ -142,7 +150,7 @@ function ouvirBotao(tocando){
 }
 
 /* ---------- a música ---------- */
-let osmd, passos = [], totalCompassos = 72, chavePeca = "clair";
+let osmd, passos = [], totalCompassos = peca.total, chavePeca = peca.chave;
 const HT = 12;   // note.halfTone + HT = número MIDI
 
 function notasDoCursor(){
@@ -186,8 +194,9 @@ async function abrePartitura(conteudo, chave){
   totalCompassos = passos.length ? passos[passos.length - 1].compasso : 0;
   chavePeca = chave;
   $("#de").max = $("#ate").max = totalCompassos;
+  $("#n-total").textContent = "compasso de " + totalCompassos;
   /* trecho padrão: a peça inteira; a aula do dia manda o trecho dela pelo endereço */
-  if (chave !== "clair" || !new URLSearchParams(location.search).has("ate")){ $("#de").value = 1; $("#ate").value = totalCompassos; }
+  if (chave !== peca.chave || !params.has("ate")){ $("#de").value = 1; $("#ate").value = totalCompassos; }
   $("#carregando").hidden = true;
   pratica.inicia();
  
@@ -334,7 +343,7 @@ const pratica = {
     }
   },
   segundos(durInteira){ return durInteira * 4 * 60 / this.bpm(); },
-  bpm(){ return 66 * (+$("#andamento").value / 100); },   // semínima; Andante très expressif
+  bpm(){ return peca.bpm * (+$("#andamento").value / 100); },   // semínima, andamento de base da peça
   soltaAcomp(){},
   nota(m){
     if (this.ouvindo) return;
@@ -388,6 +397,7 @@ const pratica = {
     this.errosCompasso = 0; this.entrouDoComeco = true;
   },
   fim(){
+    escreve($("#fim-texto"), `Você chegou ao último compasso ${/^(Prelúdio|Air)/.test(peca.nome) ? "do" : "de"} ${peca.nome}. Escolha um trecho no mapa e toque de novo.`);
     const f = $("#festa"); f.hidden = false;
   },
   async ouvir(){
@@ -465,7 +475,7 @@ $("#andamento").oninput = e => $("#andamento-v").textContent = e.target.value + 
 $("#arquivo").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => abrePartitura(r.result, f.name).then(() => { $(".titulo h1").textContent = f.name.replace(/\.[^.]+$/, ""); });
+  r.onload = () => abrePartitura(r.result, f.name).then(() => { $("#titulo").textContent = f.name.replace(/\.[^.]+$/, ""); });
   if (/\.mxl$/i.test(f.name)) r.readAsBinaryString(f); else r.readAsText(f);
 };
 
@@ -486,7 +496,6 @@ $("#nomes").onchange = e => {
 };
 
 /* ---------- vindo da aula do dia: ?de=&ate=&andamento=&aula=1 ---------- */
-const params = new URLSearchParams(location.search);
 const daAula = params.has("aula");
 if (params.has("de")) $("#de").value = params.get("de");
 if (params.has("ate")) $("#ate").value = params.get("ate");
@@ -509,15 +518,15 @@ function voltaDaAula(){
 
 /* ---------- começo ---------- */
 piano.aoNota = m => pratica.nota(m);
-metronomo.inicia($("#metronomo"), () => pratica.segundos(3 / 8));   /* 9/8: uma batida por semínima pontuada */
+metronomo.inicia($("#metronomo"), () => pratica.segundos(peca.metro));   /* Clair, 9/8: uma batida por semínima pontuada; as outras, por semínima */
 iniciaPiano();
-fetch("partituras/clair-de-lune.musicxml").then(r => r.text()).then(x => abrePartitura(x, "clair"))
+fetch("partituras/" + peca.arquivo).then(r => r.text()).then(x => abrePartitura(x, peca.chave))
   .catch(() => escreve($("#carregando"), "Não consegui abrir a partitura. Abra a página pelo servidor local."));
 </script>
 <div class="festa" id="festa" hidden>
   <div>
     <h2>Fim <em>da peça.</em></h2>
-    <p>Você chegou ao último compasso de Clair de lune. Escolha um trecho no mapa e toque de novo.</p>
+    <p id="fim-texto">Você chegou ao último compasso de Clair de lune. Escolha um trecho no mapa e toque de novo.</p>
     <button class="botao principal" onclick="this.closest('.festa').hidden=true;pratica.irPara(1)">Tocar de novo</button>
   </div>
 </div>

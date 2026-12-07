@@ -51,7 +51,7 @@ $("#pecas").innerHTML = REPERTORIO.map((p, i) => {
     return `<li style="--i:${i}"><span class="n">${dois(i)}</span><div><span class="selo" title="Dificuldade de 1 a 5">Nível&nbsp;${p.nivel}</span><h2>${amarra(p.nome)}</h2><p>${amarra(`${p.autor}. ${p.total} compassos, ${Math.round(f * 100)}% tocados sem erro.`)}</p><span class="barra" aria-hidden="true"><i style="width:${f * 100}%"></i></span></div><a class="botao principal" href="${p.pagina}"><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg>Estudar</a></li>`;
   }
   /* sem cadeado: a peça aparece como as outras, mas diz que ainda não tem partitura para abrir */
-  const como = p.direitos ? "Tem direitos autorais: a partitura vem do MuseScore, baixada por você." : "Domínio público. A partitura ainda não está no site.";
+  const como = p.direitos ? "Tem direitos autorais: a partitura vem do MuseScore, baixada por você." : p.falta || "Domínio público. A partitura ainda não está no site.";
   return `<li class="sem-partitura" style="--i:${i}"><span class="n">${dois(i)}</span><div><span class="selo" title="Dificuldade de 1 a 5">Nível&nbsp;${p.nivel}</span><h2>${amarra(p.nome)}</h2><p>${amarra(p.autor + ". " + como)}</p></div><span class="estado">falta a partitura</span></li>`;
 }).join("");
 iniciaPiano({ teclado: false });
