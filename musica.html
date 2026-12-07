@@ -458,7 +458,7 @@ document.querySelectorAll("#maos button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#maos button").forEach(x => x.setAttribute("aria-pressed", x === b));
   pratica.prepara();
 });
-["#de", "#ate"].forEach(s => $(s).addEventListener("change", () => { pintaCelulas(); listaHarmonia(); pratica.irPara(pratica.trecho()[0]); }));
+["#de", "#ate"].forEach(s => $(s).addEventListener("change", () => { pintaCelulas(); pratica.irPara(pratica.trecho()[0]); }));
 $("#recomecar").onclick = () => pratica.irPara(pratica.trecho()[0]);
 $("#ouvir").onclick = () => pratica.ouvir();
 $("#andamento").oninput = e => $("#andamento-v").textContent = e.target.value + "%";
