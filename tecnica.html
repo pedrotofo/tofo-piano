@@ -187,6 +187,12 @@ function montaCaminho(){
         b.onclick = () => abreExercicio({ ...e, nivel: i });
         const item = document.createElement("li"); item.append(b); ul.append(item);
       });
+      /* estudos de Czerny: abrem na tela das músicas, compasso a compasso */
+      if (n.estudos) ESTUDOS.forEach(p => {
+        const item = document.createElement("li");
+        item.innerHTML = `<a class="ir" href="${p.pagina}"><span>${amarra("Czerny, estudo nº " + p.titulo[1].replace(/\D/g, "") + ", " + p.nome.split(", em ")[1])}</span><svg class="ic" aria-hidden="true"><use href="comum/icones.svg#tocar"/></svg></a>`;
+        ul.append(item);
+      });
       li.append(ul);
     } else {
       const p = document.createElement("p");

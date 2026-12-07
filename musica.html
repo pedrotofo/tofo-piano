@@ -134,7 +134,7 @@
 const vistaAtual = "musica";
 /* ---------- qual peça: musica.html?peca=chave (sem peca, Clair de lune) ---------- */
 const params = new URLSearchParams(location.search);
-const peca = REPERTORIO.find(p => p.arquivo && p.chave === (params.get("peca") || "clair")) || REPERTORIO.find(p => p.chave === "clair");
+const peca = [...REPERTORIO, ...ESTUDOS].find(p => p.arquivo && p.chave === (params.get("peca") || "clair")) || REPERTORIO.find(p => p.chave === "clair");
 document.title = peca.nome + " · Tofo Piano Learning";
 $("#titulo").innerHTML = `${peca.titulo[0]} <em>${peca.titulo[1]}</em>`;
 $("#sub").textContent = peca.sub;
@@ -397,7 +397,7 @@ const pratica = {
     this.errosCompasso = 0; this.entrouDoComeco = true;
   },
   fim(){
-    escreve($("#fim-texto"), `Você chegou ao último compasso ${/^(Prelúdio|Air)/.test(peca.nome) ? "do" : "de"} ${peca.nome}. Escolha um trecho no mapa e toque de novo.`);
+    escreve($("#fim-texto"), `Você chegou ao último compasso ${/^(Prelúdio|Air|Estudo)/.test(peca.nome) ? "do" : "de"} ${peca.nome}. Escolha um trecho no mapa e toque de novo.`);
     const f = $("#festa"); f.hidden = false;
   },
   async ouvir(){

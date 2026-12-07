@@ -196,8 +196,8 @@ const NIVEIS_TECNICA = [
       { id: "ha-4", nome: "Hanon nº 4", tipo: "hanon", n: 4, tom: ["C",0,4], oe: 2, modo: "maior", fifths: 0, maos: "duas" },
       { id: "ha-5", nome: "Hanon nº 5", tipo: "hanon", n: 5, tom: ["C",0,4], oe: 2, modo: "maior", fifths: 0, maos: "duas" }
     ] },
-  { nome: "Duas oitavas",
-    sub: "Escalas e arpejos em duas oitavas, mãos juntas, em colcheias.",
+  { nome: "Duas oitavas e Czerny", estudos: true,   /* os estudos (ESTUDOS) abrem em musica.html */
+    sub: "Escalas e arpejos em duas oitavas, mãos juntas, em colcheias, e quatro estudos de Czerny.",
     porque: "Com isso a técnica deixa de ser o assunto e a música passa a ser. As duas mãos passam o polegar em lugares diferentes: devagar até a passagem ficar igual nas duas.",
     exercicios: [
       { id: "do-es-do", nome: "Escala de Dó maior", tipo: "escala", oitavas: 2, d: 2, tom: ["C",0,4], oe: 2, modo: "maior", fifths: 0, maos: "duas" },
@@ -303,6 +303,19 @@ const REPERTORIO = [
     sub: "Claude Debussy, Suite bergamasque",
     credito: "Partitura de domínio público (Mutopia Project, edição Fromont de 1905)." }
 ];
+/* estudos de Czerny (op. 840, Schott 1855, digitados por Manuela Gößnitzer no Mutopia, domínio público):
+   só a primeira parte de cada um, a que fica num tom só; abrem em musica.html e aparecem no nível 5 da técnica */
+const czerny = (n, total, bpm, metro, tom, andamento) => ({ chave: "czerny-840-" + n, nome: `Estudo op. 840 nº ${n}, em ${tom}`, autor: "Czerny",
+  arquivo: `czerny-840-${n}.musicxml`, total, bpm, metro, titulo: ["Estudo", `nº ${n}.`],
+  sub: `Carl Czerny, 50 Melodische Übungsstücke op. 840, nº ${n}. ${andamento}. A primeira parte, em ${tom}`,
+  credito: `Partitura de domínio público (${MUTOPIA}, edição Schott de 1855, digitada por Manuela Gößnitzer). Aqui só a primeira parte do estudo, sem os ornamentos curtos e sem o dedilhado da edição.` });
+const ESTUDOS = [
+  czerny(1, 17, 140, 1/4, "Dó maior", "Allegro giocoso"),
+  czerny(2, 17, 118, 3/8, "Fá maior", "Allegretto animato"),
+  czerny(3, 32, 78, 3/8, "Dó menor", "Andantino con moto"),
+  czerny(5, 24, 85, 1/4, "Dó maior", "Allegretto animato")
+];
+for (const p of ESTUDOS) p.pagina = "musica.html?peca=" + p.chave;
 for (const p of REPERTORIO) if (p.arquivo) p.pagina = p.chave === "clair" ? "musica.html" : "musica.html?peca=" + p.chave;
 
 /* os compassos em que você mais erra, entre os que ainda não estão plenos */
