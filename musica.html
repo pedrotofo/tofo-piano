@@ -188,7 +188,8 @@ async function abrePartitura(conteudo, chave){
   passos = [];
   while (!osmd.cursor.Iterator.EndReached){
     const it = osmd.cursor.Iterator;
-    passos.push({ compasso: it.CurrentMeasureIndex + 1, t: it.currentTimeStamp.RealValue, ...notasDoCursor() });
+    passos.push({ compasso: it.CurrentMeasureIndex + 1, t: it.currentTimeStamp.RealValue,
+      inicio: it.CurrentMeasure?.AbsoluteTimestamp?.RealValue ?? 0, barra: it.CurrentMeasure?.Duration?.RealValue ?? 1, ...notasDoCursor() });
     osmd.cursor.next();
   }
   totalCompassos = passos.length ? passos[passos.length - 1].compasso : 0;
@@ -411,16 +412,29 @@ const pratica = {
       const p = passos[this.i];
       if (!p || p.compasso > ate) break;
       limpaTeclas("dir", "esq", "ok");
+      const prox = passos[this.i + 1];
+      const fimDoTrecho = !prox || prox.compasso > ate;
+      const pos = p.t - p.inicio;   /* onde a nota cai dentro do compasso */
+      /* respirar: o último compasso do trecho vai freando até 35% mais lento */
+      const freio = p.compasso === ate ? 1 + .35 * Math.min(1, pos / p.barra) : 1;
+      /* o 1º tempo do compasso pesa um pouco mais; os outros tempos, um pouco menos que ele */
+      const batida = peca.metro || 1/4, naBatida = Math.abs(pos / batida - Math.round(pos / batida)) < 1e-6;
+      const acento = pos < 1e-6 ? 7 : naBatida ? 2 : -2;
+      /* pedal: a nota segue soando até a próxima troca de pedal, sem passar do compasso */
+      const soa = x => {
+        let d = x.dur;
+        if (peca.pedal) d = Math.max(d, Math.min(p.inicio + Math.ceil((pos + 1e-6) / peca.pedal) * peca.pedal, p.inicio + p.barra) - p.t);
+        return this.segundos(d) * freio * (fimDoTrecho ? 1.6 : 1) + (peca.pedal ? .08 : 0);
+      };
       const dir = p.toca.filter(x => x.mao === "dir").map(x => x.m).sort((a, b) => b - a);
       const canta = dir.length === 1 || dir[0] - dir[1] >= 5 ? dir[0] : null;   /* melodia: nota sozinha ou bem acima do acorde */
       p.toca.forEach(x => {   /* a melodia canta; o acorde e o baixo ficam por baixo */
-        const vel = x.mao === "esq" ? 48 : x.m === canta ? 68 : 50;
-        tocaNoPiano(x.m, vel + Math.round(Math.random() * 6 - 3), this.segundos(x.dur)); teclas[x.m]?.classList.add(x.mao);
+        const vel = (x.mao === "esq" ? 48 : x.m === canta ? 68 : 50) + acento;
+        tocaNoPiano(x.m, vel + Math.round(Math.random() * 6 - 3), soa(x)); teclas[x.m]?.classList.add(x.mao);
       });
       $("#n-compasso").textContent = p.compasso; marcaCelula(p.compasso); cascata.alvo(p.t);
-      const prox = passos[this.i + 1];
       const dt = prox ? prox.t - p.t : .125;
-      alvo += this.segundos(dt) * 1000;
+      alvo += this.segundos(dt) * freio * 1000;
       await new Promise(r => setTimeout(r, Math.max(0, alvo - performance.now())));
       if (this.ouvindo !== vez) return;
       this.i++; osmd.cursor.next();
