@@ -26,20 +26,6 @@
 .celulas button.aqui{outline:2px solid #3a86d0;outline-offset:1px}
 .celulas button.trecho{border-color:var(--texto2)}
 .celulas button.dificil::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--rosa)}
- .harmonia h2{font-weight:700;font-size:var(--t2);letter-spacing:-.02em;margin:0 0 10px;color:var(--texto)}
-.harmonia{margin-bottom:18px}
-.harmonia .agora{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--linha);border-left:2px solid #3a86d0;border-radius:3px;background:var(--sup)}
-.h-num{font-size:var(--t1);color:var(--texto3)}
-.harmonia .agora b{font-size:var(--t2);font-weight:700;color:var(--texto);line-height:1.3}
-.h-funcao{font-size:var(--t1);color:var(--gelo)}
-.h-conferir{align-self:flex-start;margin-top:4px;font-size:var(--t1);color:var(--latao);border:1px solid rgba(217,181,106,.45);border-radius:3px;padding:1px 6px}
-.h-lista{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto;display:flex;flex-direction:column}
-.h-lista li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:5px 4px;border-top:1px solid var(--linha);font-size:var(--t1);color:var(--texto2);cursor:pointer}
-.h-lista li:hover{color:var(--texto)}
-.h-lista li.aqui{color:var(--texto);background:rgba(58,134,208,.14)}
-.h-lista li span:first-child{color:var(--texto3)}
-.h-lista li i{font-style:normal;color:var(--latao)}
-.harmonia > p{font-size:var(--t1);color:var(--texto3);margin:8px 0 0}
 .mapa p{font-size:var(--t1);color:var(--texto2);margin:10px 0 0}
 @keyframes floresce{0%{transform:scale(1);box-shadow:0 0 0 rgba(134,172,214,0)}35%{transform:scale(1.5);box-shadow:0 0 22px 6px rgba(134,172,214,.8)}100%{transform:scale(1);box-shadow:0 0 8px rgba(134,172,214,.5)}}
 .celulas button.floresce{animation:floresce 1.1s ease-out}
@@ -125,17 +111,6 @@
           <div class="num"><b id="n-minutos">0</b><span>minutos hoje</span></div>
           <div class="num"><b id="n-dias">0</b><span>dias seguidos</span></div>
         </div>
-        <div class="harmonia" id="harmonia" hidden>
-          <h2>Harmonia</h2>
-          <div class="agora">
-            <span class="h-num" id="h-num">Compasso 1</span>
-            <b id="h-acorde"></b>
-            <span class="h-funcao" id="h-funcao"></span>
-            <span class="h-conferir" id="h-conferir" hidden>a conferir</span>
-          </div>
-          <ol class="h-lista" id="h-lista" aria-label="Harmonia do trecho"></ol>
-          <p>Os acordes em Ré♭ maior, contados em graus. "A conferir" marca o que pode ser lido de outro jeito.</p>
-        </div>
         <div class="mapa">
           <h2>Seus compassos</h2>
           <div class="celulas" id="celulas"></div>
@@ -153,7 +128,6 @@
 </footer>
 
 <script src="comum/piano.js"></script>
-<script src="comum/harmonia-clair.js"></script>
 <script>
 "use strict";
 const vistaAtual = "musica";
@@ -216,7 +190,7 @@ async function abrePartitura(conteudo, chave){
   if (chave !== "clair" || !new URLSearchParams(location.search).has("ate")){ $("#de").value = 1; $("#ate").value = totalCompassos; }
   $("#carregando").hidden = true;
   pratica.inicia();
-  listaHarmonia();
+ 
 }
 
 /* nome das notas escrito na partitura, com a grafia da própria partitura (Lá♭, não Sol♯) */
@@ -478,36 +452,6 @@ function pintaCelulas(){
 }
 function marcaCelula(c){
   [...$("#celulas").children].forEach((b, i) => b.classList.toggle("aqui", i + 1 === c));
-  mostraHarmonia(c);
-}
-/* painel de harmonia: só para Clair de lune, que tem a análise compasso a compasso */
-function listaHarmonia(){
-  const tem = chavePeca === "clair";
-  $("#harmonia").hidden = !tem; if (!tem) return;
-  const [de, ate] = pratica.trecho();
-  $("#h-lista").innerHTML = "";
-  for (let c = de; c <= ate; c++){
-    const h = HARMONIA_CLAIR[c]; if (!h) continue;
-    const li = document.createElement("li"); li.dataset.c = c;
-    li.innerHTML = `<span>${c}</span><span></span>`;
-    li.lastChild.textContent = amarra(`${h.a}. ${h.f}.`);
-    if (h.conferir){ const i = document.createElement("i"); i.textContent = " a conferir"; li.lastChild.append(i); }
-    li.onclick = () => pratica.irPara(c);
-    $("#h-lista").append(li);
-  }
-  mostraHarmonia(+$("#n-compasso").textContent || de);
-}
-function mostraHarmonia(c){
-  if (chavePeca !== "clair") return;
-  const h = HARMONIA_CLAIR[c]; if (!h) return;
-  $("#h-num").textContent = `Compasso ${c}`;
-  escreve($("#h-acorde"), h.a); escreve($("#h-funcao"), h.f);
-  $("#h-conferir").hidden = !h.conferir;
-  const lista = $("#h-lista");
-  [...lista.children].forEach(li => {
-    const aqui = +li.dataset.c === c; li.classList.toggle("aqui", aqui);
-    if (aqui) lista.scrollTop = li.offsetTop - lista.offsetTop - lista.clientHeight / 2 + li.offsetHeight / 2;
-  });
 }
 document.querySelectorAll("#maos button").forEach(b => b.onclick = () => {
   pratica.mao = b.dataset.mao;
